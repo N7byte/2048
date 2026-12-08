@@ -19,12 +19,17 @@ data class Tile(
     val col: Int,
     val isNew: Boolean = false,
     val isMerged: Boolean = false,
+    val fromRow: Int = row,
+    val fromCol: Int = col,
 )
 
 data class BoardSnapshot(
     val tiles: List<Tile>,
     val score: Int,
     val moves: Int,
+    val hasWon: Boolean = false,
+    val hasReached2048: Boolean = false,
+    val keepGoing: Boolean = false,
 )
 
 data class MoveResult(
@@ -53,11 +58,6 @@ data class GameState(
 ) {
     val canUndo: Boolean get() = undoStack.isNotEmpty()
     val highestTile: Int get() = tiles.maxOfOrNull { it.value } ?: 0
-    val showWinOverlay: Boolean
-        get() = if (mode == GameMode.CLASSIC) {
-            hasWon && !keepGoing
-        } else {
-            hasWon && !keepGoing
-        }
+    val showWinOverlay: Boolean get() = hasWon && !keepGoing
     val showGameOverOverlay: Boolean get() = isGameOver && !showWinOverlay
 }

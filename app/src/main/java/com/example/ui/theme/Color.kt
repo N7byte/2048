@@ -59,6 +59,7 @@ val LightPuzzlePalette = PuzzlePalette(
 
 object BoardThemeColors {
     fun boardBackground(theme: BoardTheme): Color = when (theme) {
+        BoardTheme.AURORA -> Color(0xFF1E2238)
         BoardTheme.CREAM -> Color(0xFFE3DBC9)
         BoardTheme.BLUSH -> Color(0xFFF3DDE3)
         BoardTheme.MINT -> Color(0xFFD5EBE0)
@@ -66,6 +67,7 @@ object BoardThemeColors {
     }
 
     fun emptyCellBackground(theme: BoardTheme): Color = when (theme) {
+        BoardTheme.AURORA -> Color(0xFF2B3150)
         BoardTheme.CREAM -> Color(0xFFD8CFBA)
         BoardTheme.BLUSH -> Color(0xFFE8CBD3)
         BoardTheme.MINT -> Color(0xFFC3E0D1)
@@ -73,6 +75,12 @@ object BoardThemeColors {
     }
 
     fun previewDots(theme: BoardTheme): List<Color> = when (theme) {
+        BoardTheme.AURORA -> listOf(
+            Color(0xFF8CE7C8),
+            Color(0xFF7AC8F5),
+            Color(0xFFA78DF5),
+            Color(0xFFFFE066),
+        )
         BoardTheme.CREAM -> listOf(
             Color(0xFFFBF1DC),
             Color(0xFFF9C9A4),
@@ -100,10 +108,26 @@ object BoardThemeColors {
     }
 
     fun tileStyle(value: Int, theme: BoardTheme): TileStyle = when (theme) {
+        BoardTheme.AURORA -> auroraTileStyle(value)
         BoardTheme.CREAM -> creamTileStyle(value)
         BoardTheme.BLUSH -> blushTileStyle(value)
         BoardTheme.MINT -> mintTileStyle(value)
         BoardTheme.NIGHT -> nightTileStyle(value)
+    }
+
+    private fun auroraTileStyle(value: Int): TileStyle = when (value) {
+        2 -> TileStyle(Color(0xFFE8F8F5), Color(0xFF143A36))
+        4 -> TileStyle(Color(0xFFC7F2E3), Color(0xFF123D34))
+        8 -> TileStyle(Color(0xFF8CE7C8), Color(0xFF0E332B))
+        16 -> TileStyle(Color(0xFF7AC8F5), Color(0xFF0F2D4A))
+        32 -> TileStyle(Color(0xFF8DA9F7), Color(0xFF172554))
+        64 -> TileStyle(Color(0xFFA78DF5), Color(0xFF261754))
+        128 -> TileStyle(Color(0xFFC482EC), Color(0xFF36124D))
+        256 -> TileStyle(Color(0xFFEB89C0), Color(0xFF471232))
+        512 -> TileStyle(Color(0xFFF79D84), Color(0xFF4F1E10))
+        1024 -> TileStyle(Color(0xFFF9C966), Color(0xFF453000))
+        2048 -> TileStyle(Color(0xFFFFE066), Color(0xFF3D2B00))
+        else -> TileStyle(Color(0xFF101324), Color(0xFFEFF8FF))
     }
 
     private fun creamTileStyle(value: Int): TileStyle = when (value) {

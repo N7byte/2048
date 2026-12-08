@@ -3,6 +3,7 @@ package com.example.ui.screens
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +24,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.DeleteOutline
+import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -92,20 +95,94 @@ fun SettingsScreen(
                 letterSpacing = (-1).sp,
             )
 
-            // Board Theme Selector
+            // Board Theme Selector with Live Preview Chips + Aurora Default Suggestion
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 SectionLabel(stringResource(R.string.settings_board_theme))
+
+                Surface(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .testTag("aurora_suggestion_banner"),
+                    shape = RoundedCornerShape(16.dp),
+                    color = palette.accentLavender.copy(alpha = 0.45f),
+                    border = BorderStroke(1.dp, palette.accentLavender),
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 12.dp, vertical = 10.dp),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Row(
+                            modifier = Modifier.weight(1f),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.AutoAwesome,
+                                contentDescription = null,
+                                tint = palette.accentLavenderText,
+                                modifier = Modifier.size(18.dp),
+                            )
+                            Text(
+                                text = stringResource(R.string.theme_aurora_suggestion_title),
+                                color = palette.accentLavenderText,
+                                fontFamily = ManropeFontFamily,
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 13.sp,
+                            )
+                        }
+                        if (settings.boardTheme == BoardTheme.AURORA) {
+                            Box(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(10.dp))
+                                    .background(palette.accentLavenderText)
+                                    .padding(horizontal = 10.dp, vertical = 5.dp),
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.theme_aurora_active_label),
+                                    color = palette.surface,
+                                    fontFamily = ManropeFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 11.sp,
+                                )
+                            }
+                        } else {
+                            Surface(
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { onSelectBoardTheme(BoardTheme.AURORA) }
+                                    .testTag("apply_aurora_suggestion_button"),
+                                shape = RoundedCornerShape(12.dp),
+                                color = palette.primary,
+                            ) {
+                                Text(
+                                    text = stringResource(R.string.theme_aurora_suggestion_cta),
+                                    color = palette.primaryText,
+                                    fontFamily = ManropeFontFamily,
+                                    fontWeight = FontWeight.Bold,
+                                    fontSize = 12.sp,
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState()),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     for (theme in BoardTheme.entries) {
                         val selected = settings.boardTheme == theme
                         val boardBg = BoardThemeColors.boardBackground(theme)
-                        val dots = BoardThemeColors.previewDots(theme)
+                        val sampleValues = listOf(2, 4, 8, 2048)
                         Surface(
                             modifier = Modifier
-                                .weight(1f)
+                                .width(102.dp)
                                 .clip(RoundedCornerShape(18.dp))
                                 .clickable { onSelectBoardTheme(theme) }
                                 .testTag("board_theme_${theme.name.lowercase()}"),
@@ -120,7 +197,7 @@ fun SettingsScreen(
                             Column(
                                 modifier = Modifier.padding(8.dp, 8.dp, 8.dp, 10.dp),
                                 horizontalAlignment = Alignment.CenterHorizontally,
-                                verticalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalArrangement = Arrangement.spacedBy(6.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
@@ -129,37 +206,29 @@ fun SettingsScreen(
                                         .background(boardBg)
                                         .padding(5.dp),
                                 ) {
-                                    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
-                                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .aspectRatio(1f)
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(dots[0]),
+                                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            LivePreviewMiniTile(
+                                                value = sampleValues[0],
+                                                theme = theme,
+                                                modifier = Modifier.weight(1f),
                                             )
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .aspectRatio(1f)
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(dots[1]),
+                                            LivePreviewMiniTile(
+                                                value = sampleValues[1],
+                                                theme = theme,
+                                                modifier = Modifier.weight(1f),
                                             )
                                         }
-                                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .aspectRatio(1f)
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(dots[2]),
+                                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            LivePreviewMiniTile(
+                                                value = sampleValues[2],
+                                                theme = theme,
+                                                modifier = Modifier.weight(1f),
                                             )
-                                            Box(
-                                                modifier = Modifier
-                                                    .weight(1f)
-                                                    .aspectRatio(1f)
-                                                    .clip(RoundedCornerShape(6.dp))
-                                                    .background(dots[3]),
+                                            LivePreviewMiniTile(
+                                                value = sampleValues[3],
+                                                theme = theme,
+                                                modifier = Modifier.weight(1f),
                                             )
                                         }
                                     }
@@ -172,6 +241,23 @@ fun SettingsScreen(
                                     fontSize = 12.sp,
                                     maxLines = 1,
                                 )
+                                if (theme == BoardTheme.AURORA) {
+                                    Box(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(8.dp))
+                                            .background(palette.accentLavender)
+                                            .padding(horizontal = 6.dp, vertical = 2.dp),
+                                    ) {
+                                        Text(
+                                            text = stringResource(R.string.theme_suggested_badge),
+                                            color = palette.accentLavenderText,
+                                            fontFamily = ManropeFontFamily,
+                                            fontWeight = FontWeight.Bold,
+                                            fontSize = 9.sp,
+                                            maxLines = 1,
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -418,6 +504,31 @@ fun SettingsScreen(
                     )
                 }
             },
+        )
+    }
+}
+
+@Composable
+private fun LivePreviewMiniTile(
+    value: Int,
+    theme: BoardTheme,
+    modifier: Modifier = Modifier,
+) {
+    val style = BoardThemeColors.tileStyle(value, theme)
+    Box(
+        modifier = modifier
+            .aspectRatio(1f)
+            .clip(RoundedCornerShape(6.dp))
+            .background(style.background),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            text = value.toString(),
+            color = style.content,
+            fontFamily = ManropeFontFamily,
+            fontWeight = FontWeight.ExtraBold,
+            fontSize = if (value >= 1024) 8.sp else 11.sp,
+            maxLines = 1,
         )
     }
 }

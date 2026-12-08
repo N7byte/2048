@@ -1,6 +1,7 @@
 package com.example.data
 
 enum class BoardTheme(val displayName: String) {
+    AURORA("Aurora"),
     CREAM("Cream"),
     BLUSH("Blush"),
     MINT("Mint"),

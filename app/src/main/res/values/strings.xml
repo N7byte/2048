@@ -60,6 +60,7 @@
     <string name="tag_won">Won</string>
     <string name="tag_over">Game over</string>
     <string name="tag_daily">Daily</string>
+    <string name="history_meta_format">%1$s · %2$s moves</string>
 
     <string name="settings_title">Settings</string>
     <string name="settings_board_theme">BOARD THEME</string>
@@ -89,4 +90,14 @@
     <string name="how_to_play_modal_title">How to Play 2048</string>
     <string name="how_to_play_modal_body">Swipe up, down, left, or right (or use arrow keys) to slide all tiles on the 4×4 board.\n\nWhen two tiles with the same number collide, they merge into their sum (2 + 2 = 4, 4 + 4 = 8).\n\nReach the 2048 tile to win — or keep playing for an even higher score! Use Undo anytime to step back your previous move.</string>
     <string name="action_got_it">Got it</string>
+
+    <string name="combo_banner_format">Combo x%1$d!</string>
+    <string name="play_daily_streak_format">%1$d din ki streak</string>
+    <string name="game_over_best_gap_format">Best score se sirf %1$s door!</string>
+    <string name="game_over_new_best">Naya best score ban gaya!</string>
+    <string name="milestone_badge_format">%1$d milestone!</string>
+    <string name="theme_suggested_badge">Suggested</string>
+    <string name="theme_aurora_suggestion_title">Aurora theme recommended</string>
+    <string name="theme_aurora_suggestion_cta">Use Aurora</string>
+    <string name="theme_aurora_active_label">Default active</string>
 </resources>

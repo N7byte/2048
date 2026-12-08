@@ -158,6 +158,9 @@ class PreferencesDataSource(private val context: Context) {
             val snapObj = JSONObject()
             snapObj.put("score", snap.score)
             snapObj.put("moves", snap.moves)
+            snapObj.put("hasWon", snap.hasWon)
+            snapObj.put("hasReached2048", snap.hasReached2048)
+            snapObj.put("keepGoing", snap.keepGoing)
             snapObj.put("tiles", serializeTiles(snap.tiles))
             undoArray.put(snapObj)
         }
@@ -192,6 +195,9 @@ class PreferencesDataSource(private val context: Context) {
                             tiles = deserializeTiles(obj.getJSONArray("tiles")),
                             score = obj.getInt("score"),
                             moves = obj.getInt("moves"),
+                            hasWon = obj.optBoolean("hasWon", false),
+                            hasReached2048 = obj.optBoolean("hasReached2048", false),
+                            keepGoing = obj.optBoolean("keepGoing", false),
                         ),
                     )
                 }

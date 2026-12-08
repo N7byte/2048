@@ -4,15 +4,17 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.Spring
-import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -28,14 +30,19 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -52,6 +59,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import com.example.R
 import com.example.data.BoardTheme
 import com.example.game.Direction
@@ -61,8 +69,16 @@ import com.example.game.Tile
 import com.example.ui.theme.BoardThemeColors
 import com.example.ui.theme.ManropeFontFamily
 import com.example.ui.theme.PuzzleTheme
+import kotlinx.coroutines.launch
 import java.text.NumberFormat
 import kotlin.math.abs
+
+private data class FloatingScorePopup(
+    val id: Long,
+    val value: Int,
+    val row: Int,
+    val col: Int,
+)
 
 @Composable
 fun GameBoard(
@@ -78,6 +94,28 @@ fun GameBoard(
     val boardBg = BoardThemeColors.boardBackground(boardTheme)
     val cellBg = BoardThemeColors.emptyCellBackground(boardTheme)
     val swipeThresholdPx = with(LocalDensity.current) { 26.dp.toPx() }
+    val canSwipe = !gameState.showWinOverlay && !gameState.showGameOverOverlay
+    val floatingPopups = remember { mutableStateListOf<FloatingScorePopup>() }
+    val seenMergedIds = remember { mutableSetOf<Long>() }
+
+    LaunchedEffect(gameState.moves, gameState.tiles) {
+        if (gameState.moves == 0) {
+            seenMergedIds.clear()
+            floatingPopups.clear()
+        }
+        for (tile in gameState.tiles) {
+            if (tile.isMerged && seenMergedIds.add(tile.id)) {
+                floatingPopups.add(
+                    FloatingScorePopup(
+                        id = tile.id,
+                        value = tile.value,
+                        row = tile.row,
+                        col = tile.col,
+                    ),
+                )
+            }
+        }
+    }
 
     Box(
         modifier = modifier
@@ -85,7 +123,8 @@ fun GameBoard(
             .clip(RoundedCornerShape(22.dp))
             .background(boardBg)
             .testTag("game_board")
-            .pointerInput(swipeThresholdPx) {
+            .pointerInput(swipeThresholdPx, canSwipe) {
+                if (!canSwipe) return@pointerInput
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false)
                     var totalDx = 0f
@@ -95,7 +134,6 @@ fun GameBoard(
                     while (true) {
                         val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (!change.pressed) break
 
                         val delta = change.position - change.previousPosition
                         totalDx += delta.x
@@ -111,6 +149,8 @@ fun GameBoard(
                             }
                             onSwipe(direction)
                         }
+
+                        if (!change.pressed) break
                     }
                 }
             },
@@ -168,6 +208,18 @@ fun GameBoard(
                     )
                 }
             }
+
+            // Floating "+N" score popups rising and fading over merged tiles
+            for (popup in floatingPopups) {
+                key("popup_${popup.id}") {
+                    FloatingTileScorePopup(
+                        popup = popup,
+                        cellSize = cellSize,
+                        spacing = spacing,
+                        onFinished = { floatingPopups.removeAll { it.id == popup.id } },
+                    )
+                }
+            }
         }
 
         // Win overlay
@@ -207,8 +259,18 @@ fun GameBoard(
             enter = fadeIn(tween(180)),
             exit = fadeOut(tween(150)),
         ) {
+            val numberFormat = remember { NumberFormat.getIntegerInstance() }
             val formattedScore = remember(gameState.score) {
-                NumberFormat.getIntegerInstance().format(gameState.score)
+                numberFormat.format(gameState.score)
+            }
+            val gapToBest = (gameState.bestScore - gameState.score).coerceAtLeast(0)
+            val bestGapNote = when {
+                gapToBest > 0 -> stringResource(
+                    R.string.game_over_best_gap_format,
+                    numberFormat.format(gapToBest),
+                )
+                gameState.score > 0 -> stringResource(R.string.game_over_new_best)
+                else -> null
             }
             BoardOverlay(
                 title = stringResource(R.string.game_over_title),
@@ -218,8 +280,10 @@ fun GameBoard(
                 } else {
                     stringResource(R.string.game_over_subtitle_format, formattedScore)
                 },
+                highlightNote = bestGapNote,
                 primaryLabel = stringResource(R.string.action_try_again),
                 onPrimaryClick = onNewGame,
+                emphasizePrimary = true,
                 secondaryLabel = if (gameState.canUndo) stringResource(R.string.action_undo_last_move) else null,
                 onSecondaryClick = onUndo,
                 primaryTag = "gameover_try_again_button",
@@ -236,19 +300,32 @@ private fun AnimatedTileView(
     spacing: Dp,
     boardTheme: BoardTheme,
 ) {
+    val initialX = (cellSize + spacing) * tile.fromCol
+    val initialY = (cellSize + spacing) * tile.fromRow
     val targetX = (cellSize + spacing) * tile.col
     val targetY = (cellSize + spacing) * tile.row
 
-    val animX by animateDpAsState(
-        targetValue = targetX,
-        animationSpec = tween(durationMillis = 105, easing = FastOutSlowInEasing),
-        label = "tileX",
-    )
-    val animY by animateDpAsState(
-        targetValue = targetY,
-        animationSpec = tween(durationMillis = 105, easing = FastOutSlowInEasing),
-        label = "tileY",
-    )
+    val animX = remember(tile.id) { Animatable(initialX, Dp.VectorConverter) }
+    val animY = remember(tile.id) { Animatable(initialY, Dp.VectorConverter) }
+
+    LaunchedEffect(targetX, targetY) {
+        if (animX.value != targetX) {
+            launch {
+                animX.animateTo(
+                    targetValue = targetX,
+                    animationSpec = tween(durationMillis = 105, easing = FastOutSlowInEasing),
+                )
+            }
+        }
+        if (animY.value != targetY) {
+            launch {
+                animY.animateTo(
+                    targetValue = targetY,
+                    animationSpec = tween(durationMillis = 105, easing = FastOutSlowInEasing),
+                )
+            }
+        }
+    }
 
     val scaleAnim = remember(tile.id) {
         Animatable(if (tile.isNew) 0.25f else 1f)
@@ -293,7 +370,7 @@ private fun AnimatedTileView(
 
     Box(
         modifier = Modifier
-            .offset(x = animX, y = animY)
+            .offset(x = animX.value, y = animY.value)
             .size(cellSize)
             .graphicsLayer {
                 scaleX = scaleAnim.value
@@ -320,6 +397,77 @@ private fun AnimatedTileView(
 }
 
 @Composable
+private fun FloatingTileScorePopup(
+    popup: FloatingScorePopup,
+    cellSize: Dp,
+    spacing: Dp,
+    onFinished: () -> Unit,
+) {
+    val palette = PuzzleTheme.palette
+    val riseTarget = if (popup.row == 0) (-12).dp else (-28).dp
+    val offsetY = remember(popup.id) { Animatable(0.dp, Dp.VectorConverter) }
+    val alpha = remember(popup.id) { Animatable(0f) }
+    val scale = remember(popup.id) { Animatable(0.8f) }
+
+    LaunchedEffect(popup.id) {
+        launch {
+            scale.animateTo(
+                targetValue = 1.08f,
+                animationSpec = tween(durationMillis = 160, easing = FastOutSlowInEasing),
+            )
+            scale.animateTo(
+                targetValue = 1f,
+                animationSpec = tween(durationMillis = 140),
+            )
+        }
+        launch {
+            offsetY.animateTo(
+                targetValue = riseTarget,
+                animationSpec = tween(durationMillis = 640, easing = FastOutSlowInEasing),
+            )
+        }
+        alpha.animateTo(1f, animationSpec = tween(durationMillis = 120))
+        alpha.animateTo(0f, animationSpec = tween(durationMillis = 520))
+        onFinished()
+    }
+
+    val cellX = (cellSize + spacing) * popup.col
+    val cellY = (cellSize + spacing) * popup.row
+
+    Box(
+        modifier = Modifier
+            .offset(x = cellX, y = cellY + offsetY.value)
+            .size(cellSize)
+            .zIndex(10f)
+            .graphicsLayer {
+                this.alpha = alpha.value
+                this.scaleX = scale.value
+                this.scaleY = scale.value
+            }
+            .testTag("floating_score_${popup.id}"),
+        contentAlignment = Alignment.TopCenter,
+    ) {
+        Surface(
+            modifier = Modifier.padding(top = 2.dp),
+            shape = RoundedCornerShape(12.dp),
+            color = palette.accentGold,
+            border = BorderStroke(1.dp, palette.surface),
+            shadowElevation = 4.dp,
+        ) {
+            Text(
+                text = "+${popup.value}",
+                color = palette.accentGoldText,
+                fontFamily = ManropeFontFamily,
+                fontWeight = FontWeight.ExtraBold,
+                fontSize = 13.sp,
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                maxLines = 1,
+            )
+        }
+    }
+}
+
+@Composable
 private fun BoardOverlay(
     title: String,
     titleColor: Color,
@@ -330,6 +478,8 @@ private fun BoardOverlay(
     onSecondaryClick: () -> Unit,
     primaryTag: String,
     secondaryTag: String,
+    highlightNote: String? = null,
+    emphasizePrimary: Boolean = false,
 ) {
     val palette = PuzzleTheme.palette
     Box(
@@ -337,6 +487,11 @@ private fun BoardOverlay(
             .fillMaxSize()
             .clip(RoundedCornerShape(22.dp))
             .background(palette.overlay)
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = {},
+            )
             .padding(24.dp),
         contentAlignment = Alignment.Center,
     ) {
@@ -363,24 +518,50 @@ private fun BoardOverlay(
                 fontSize = 14.sp,
                 textAlign = TextAlign.Center,
             )
+            if (highlightNote != null) {
+                Spacer(modifier = Modifier.height(10.dp))
+                Surface(
+                    shape = RoundedCornerShape(14.dp),
+                    color = palette.accentPeach,
+                    modifier = Modifier.testTag("gameover_best_gap"),
+                ) {
+                    Text(
+                        text = highlightNote,
+                        color = palette.accentPeachText,
+                        fontFamily = ManropeFontFamily,
+                        fontWeight = FontWeight.ExtraBold,
+                        fontSize = 13.sp,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp),
+                    )
+                }
+            }
             Spacer(modifier = Modifier.height(18.dp))
             Button(
                 onClick = onPrimaryClick,
                 modifier = Modifier
-                    .width(220.dp)
-                    .height(48.dp)
+                    .width(if (emphasizePrimary) 252.dp else 220.dp)
+                    .height(if (emphasizePrimary) 56.dp else 48.dp)
                     .testTag(primaryTag),
-                shape = RoundedCornerShape(24.dp),
+                shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = palette.primary,
                     contentColor = palette.primaryText,
                 ),
             ) {
+                if (emphasizePrimary) {
+                    Icon(
+                        imageVector = Icons.Rounded.Refresh,
+                        contentDescription = null,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                }
                 Text(
                     text = primaryLabel,
                     fontFamily = ManropeFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 15.sp,
+                    fontWeight = FontWeight.ExtraBold,
+                    fontSize = if (emphasizePrimary) 17.sp else 15.sp,
                 )
             }
             if (secondaryLabel != null) {

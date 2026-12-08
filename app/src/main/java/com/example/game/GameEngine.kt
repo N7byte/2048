@@ -94,9 +94,27 @@ object GameEngine {
                     mergedValues.add(newValue)
                     moved = true
 
-                    // Both source tiles slide to targetPos as ghosts underneath the merged tile
-                    ghosts.add(first.copy(row = targetPos.first, col = targetPos.second, isNew = false, isMerged = false))
-                    ghosts.add(second.copy(row = targetPos.first, col = targetPos.second, isNew = false, isMerged = false))
+                    // Both source tiles slide from their origin to targetPos as ghosts underneath the merged tile
+                    ghosts.add(
+                        first.copy(
+                            fromRow = first.row,
+                            fromCol = first.col,
+                            row = targetPos.first,
+                            col = targetPos.second,
+                            isNew = false,
+                            isMerged = false,
+                        ),
+                    )
+                    ghosts.add(
+                        second.copy(
+                            fromRow = second.row,
+                            fromCol = second.col,
+                            row = targetPos.first,
+                            col = targetPos.second,
+                            isNew = false,
+                            isMerged = false,
+                        ),
+                    )
 
                     compacted.add(
                         Tile(
@@ -115,6 +133,8 @@ object GameEngine {
                     }
                     compacted.add(
                         first.copy(
+                            fromRow = first.row,
+                            fromCol = first.col,
                             row = targetPos.first,
                             col = targetPos.second,
                             isNew = false,
@@ -174,9 +194,19 @@ object GameEngine {
         }
 
         val snapshot = BoardSnapshot(
-            tiles = state.tiles.map { it.copy(isNew = false, isMerged = false) },
+            tiles = state.tiles.map {
+                it.copy(
+                    isNew = false,
+                    isMerged = false,
+                    fromRow = it.row,
+                    fromCol = it.col,
+                )
+            },
             score = state.score,
             moves = state.moves,
+            hasWon = state.hasWon,
+            hasReached2048 = state.hasReached2048,
+            keepGoing = state.keepGoing,
         )
         val updatedUndo = (state.undoStack + snapshot).takeLast(MAX_UNDO_STEPS)
         val newScore = state.score + result.scoreGained
@@ -217,6 +247,9 @@ object GameEngine {
             ghostTiles = emptyList(),
             score = last.score,
             moves = last.moves,
+            hasWon = last.hasWon,
+            hasReached2048 = last.hasReached2048,
+            keepGoing = last.keepGoing,
             isGameOver = false,
             undoStack = state.undoStack.dropLast(1),
         )

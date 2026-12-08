@@ -118,4 +118,35 @@ class GameEngineTest {
         val boardB = GameEngine.createDailyBoard("2026-12-08").map { Triple(it.row, it.col, it.value) }
         assertEquals(boardA, boardB)
     }
+
+    @Test
+    fun `undo after reaching 2048 restores pre-win state`() {
+        val initial = listOf(
+            Tile(1, 1024, 0, 0),
+            Tile(2, 1024, 0, 1),
+        )
+        val state = GameState(mode = GameMode.CLASSIC, tiles = initial)
+        val (wonState, _) = GameEngine.applyMove(state, Direction.LEFT, Random(42))
+        assertTrue(wonState.hasWon)
+        assertTrue(wonState.showWinOverlay)
+
+        val undone = GameEngine.undo(wonState)
+        assertFalse(undone.hasWon)
+        assertFalse(undone.hasReached2048)
+        assertFalse(undone.showWinOverlay)
+        assertEquals(2, undone.tiles.size)
+    }
+
+    @Test
+    fun `ghost tiles retain source coordinates when merging`() {
+        val initial = listOf(
+            Tile(1, 4, 2, 1),
+            Tile(2, 4, 2, 3),
+        )
+        val result = GameEngine.slide(initial, Direction.LEFT, Random(42))
+        assertTrue(result.moved)
+        assertEquals(2, result.ghostTiles.size)
+        assertEquals(listOf(1, 3), result.ghostTiles.map { it.fromCol }.sorted())
+        assertEquals(listOf(0, 0), result.ghostTiles.map { it.col })
+    }
 }

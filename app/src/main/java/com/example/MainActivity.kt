@@ -31,7 +31,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.ui.AppTab
+import com.example.ui.ComboCelebration
 import com.example.ui.GameViewModel
+import com.example.ui.MilestoneCelebration
 import com.example.ui.components.AnimatedLogoIntroOverlay
 import com.example.ui.components.FloatingBottomNav
 import com.example.ui.components.SideNavRail
@@ -83,6 +85,8 @@ fun Puzzle2048App(viewModel: GameViewModel) {
     val historyFilter by viewModel.historyFilter.collectAsStateWithLifecycle()
     val dailySummary by viewModel.dailySummary.collectAsStateWithLifecycle()
     val lastScoreDelta by viewModel.lastScoreDelta.collectAsStateWithLifecycle()
+    val comboCelebration by viewModel.comboCelebration.collectAsStateWithLifecycle()
+    val milestoneCelebration by viewModel.milestoneCelebration.collectAsStateWithLifecycle()
 
     var showSplashLogo by rememberSaveable { mutableStateOf(true) }
 
@@ -119,6 +123,8 @@ fun Puzzle2048App(viewModel: GameViewModel) {
                         historyFilter = historyFilter,
                         dailySummary = dailySummary,
                         lastScoreDelta = lastScoreDelta,
+                        comboCelebration = comboCelebration,
+                        milestoneCelebration = milestoneCelebration,
                     )
                 }
             }
@@ -149,6 +155,8 @@ fun Puzzle2048App(viewModel: GameViewModel) {
                         historyFilter = historyFilter,
                         dailySummary = dailySummary,
                         lastScoreDelta = lastScoreDelta,
+                        comboCelebration = comboCelebration,
+                        milestoneCelebration = milestoneCelebration,
                     )
                 }
             }
@@ -173,6 +181,8 @@ private fun TabContent(
     historyFilter: com.example.ui.HistoryFilter,
     dailySummary: com.example.data.DailySummary,
     lastScoreDelta: Pair<Long, Int>?,
+    comboCelebration: ComboCelebration?,
+    milestoneCelebration: MilestoneCelebration?,
 ) {
     Crossfade(
         targetState = selectedTab,
@@ -183,13 +193,16 @@ private fun TabContent(
             AppTab.PLAY -> PlayScreen(
                 gameState = gameState,
                 settings = settings,
+                dailyStreak = dailySummary.currentStreak,
                 lastScoreDelta = lastScoreDelta,
+                comboCelebration = comboCelebration,
+                milestoneCelebration = milestoneCelebration,
                 onSwipe = viewModel::move,
                 onNewGame = viewModel::startNewGame,
                 onUndo = viewModel::undo,
                 onKeepGoing = viewModel::keepGoing,
                 onExitDailyToClassic = viewModel::switchToClassic,
-                onLogoClick = viewModel::playButtonClick,
+                onOpenDaily = { viewModel.selectTab(AppTab.DAILY) },
             )
             AppTab.DAILY -> DailyScreen(
                 dailySummary = dailySummary,

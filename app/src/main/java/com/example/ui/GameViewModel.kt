@@ -42,6 +42,16 @@ enum class HistoryFilter {
     DAILY,
 }
 
+data class ComboCelebration(
+    val id: Long,
+    val count: Int,
+)
+
+data class MilestoneCelebration(
+    val id: Long,
+    val tileValue: Int,
+)
+
 class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val database = AppDatabase.getInstance(application)
     private val prefs = PreferencesDataSource(application)
@@ -100,9 +110,19 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val _lastScoreDelta = MutableStateFlow<Pair<Long, Int>?>(null)
     val lastScoreDelta: StateFlow<Pair<Long, Int>?> = _lastScoreDelta.asStateFlow()
 
+    private val _comboCelebration = MutableStateFlow<ComboCelebration?>(null)
+    val comboCelebration: StateFlow<ComboCelebration?> = _comboCelebration.asStateFlow()
+
+    private val _milestoneCelebration = MutableStateFlow<MilestoneCelebration?>(null)
+    val milestoneCelebration: StateFlow<MilestoneCelebration?> = _milestoneCelebration.asStateFlow()
+
     private var clearGhostJob: Job? = null
-    private var recordedCurrentClassicRun = false
-    private var recordedCurrentDailyRun = false
+    private var clearComboJob: Job? = null
+    private var clearMilestoneJob: Job? = null
+    private var recordedClassicWin = false
+    private var recordedClassicLoss = false
+    private var recordedDailyWin = false
+    private var recordedDailyLoss = false
 
     init {
         viewModelScope.launch {
@@ -114,7 +134,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val saved = repository.loadClassicGame()
             if (saved != null && saved.tiles.isNotEmpty()) {
                 _gameState.value = saved
-                recordedCurrentClassicRun = saved.isGameOver
+                recordedClassicWin = saved.hasWon
+                recordedClassicLoss = saved.isGameOver
             } else {
                 val best = repository.bestScoreFlow.first()
                 val fresh = GameState(
@@ -172,6 +193,33 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             _lastScoreDelta.value = System.nanoTime() to result.scoreGained
         }
 
+        if (result.mergedValues.size >= 3) {
+            _comboCelebration.value = ComboCelebration(
+                id = System.nanoTime(),
+                count = result.mergedValues.size,
+            )
+            clearComboJob?.cancel()
+            clearComboJob = viewModelScope.launch {
+                delay(1450L)
+                _comboCelebration.value = null
+            }
+        }
+
+        val milestoneTile = result.mergedValues
+            .filter { it == 512 || it == 1024 || it == 2048 }
+            .maxOrNull()
+        if (milestoneTile != null) {
+            _milestoneCelebration.value = MilestoneCelebration(
+                id = System.nanoTime(),
+                tileValue = milestoneTile,
+            )
+            clearMilestoneJob?.cancel()
+            clearMilestoneJob = viewModelScope.launch {
+                delay(2250L)
+                _milestoneCelebration.value = null
+            }
+        }
+
         feedbackManager.onMove(
             moved = result.moved,
             mergedValues = result.mergedValues,
@@ -189,8 +237,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             persistActiveGame(next)
             if (next.mode == GameMode.CLASSIC) {
-                if ((wonJustNow || gameOverJustNow) && !recordedCurrentClassicRun) {
-                    recordedCurrentClassicRun = true
+                val shouldRecordWin = wonJustNow && !recordedClassicWin
+                val shouldRecordLoss = gameOverJustNow && !recordedClassicWin && !recordedClassicLoss
+                if (shouldRecordWin || shouldRecordLoss) {
+                    if (next.hasWon) recordedClassicWin = true
+                    if (next.isGameOver) recordedClassicLoss = true
                     repository.recordCompletedGame(
                         score = next.score,
                         highestTile = next.highestTile,
@@ -200,8 +251,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                     )
                 }
             } else {
-                if ((wonJustNow || gameOverJustNow) && !recordedCurrentDailyRun) {
-                    recordedCurrentDailyRun = true
+                val shouldRecordWin = wonJustNow && !recordedDailyWin
+                val shouldRecordLoss = gameOverJustNow && !recordedDailyWin && !recordedDailyLoss
+                if (shouldRecordWin || shouldRecordLoss) {
+                    if (next.hasWon) recordedDailyWin = true
+                    if (next.isGameOver) recordedDailyLoss = true
                     repository.recordCompletedGame(
                         score = next.score,
                         highestTile = next.highestTile,
@@ -221,11 +275,6 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         feedbackManager.playUndo(settings.value)
         val undone = GameEngine.undo(current)
         _gameState.value = undone
-        if (undone.mode == GameMode.CLASSIC) {
-            recordedCurrentClassicRun = false
-        } else {
-            recordedCurrentDailyRun = false
-        }
         viewModelScope.launch {
             persistActiveGame(undone)
         }
@@ -245,7 +294,11 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         feedbackManager.playNewGame(settings.value)
         viewModelScope.launch {
             if (current.moves >= 4 && !current.isGameOver && !current.hasWon) {
-                val alreadyRecorded = if (current.mode == GameMode.CLASSIC) recordedCurrentClassicRun else recordedCurrentDailyRun
+                val alreadyRecorded = if (current.mode == GameMode.CLASSIC) {
+                    recordedClassicWin || recordedClassicLoss
+                } else {
+                    recordedDailyWin || recordedDailyLoss
+                }
                 if (!alreadyRecorded) {
                     repository.recordCompletedGame(
                         score = current.score,
@@ -271,7 +324,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val saved = repository.loadClassicGame()
             if (saved != null && saved.tiles.isNotEmpty()) {
                 _gameState.value = saved
-                recordedCurrentClassicRun = saved.isGameOver || saved.hasWon
+                recordedClassicWin = saved.hasWon
+                recordedClassicLoss = saved.isGameOver
             } else {
                 startFreshClassicGame(_gameState.value.bestScore)
             }
@@ -286,7 +340,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             val savedDaily = if (forceRestart) null else repository.loadDailyGame(todayKey)
             if (savedDaily != null && savedDaily.tiles.isNotEmpty() && !savedDaily.isGameOver && !savedDaily.hasWon) {
                 _gameState.value = savedDaily
-                recordedCurrentDailyRun = false
+                recordedDailyWin = savedDaily.hasWon
+                recordedDailyLoss = savedDaily.isGameOver
             } else {
                 startFreshDailyGame()
             }
@@ -350,8 +405,10 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         feedbackManager.playNewGame(settings.value)
         viewModelScope.launch {
             repository.resetAllSavedData()
-            recordedCurrentClassicRun = false
-            recordedCurrentDailyRun = false
+            recordedClassicWin = false
+            recordedClassicLoss = false
+            recordedDailyWin = false
+            recordedDailyLoss = false
             val fresh = GameState(
                 mode = GameMode.CLASSIC,
                 tiles = GameEngine.createClassicBoard(),
@@ -363,7 +420,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun startFreshClassicGame(bestScore: Int) {
-        recordedCurrentClassicRun = false
+        recordedClassicWin = false
+        recordedClassicLoss = false
         val fresh = GameState(
             mode = GameMode.CLASSIC,
             tiles = GameEngine.createClassicBoard(),
@@ -374,7 +432,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private suspend fun startFreshDailyGame() {
-        recordedCurrentDailyRun = false
+        recordedDailyWin = false
+        recordedDailyLoss = false
         val todayKey = DateUtils.todayKey()
         val fresh = GameState(
             mode = GameMode.DAILY,

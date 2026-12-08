@@ -247,10 +247,14 @@ private fun HistoryRowCard(
         }
     }
 
-    val metaText = remember(game.timestampMillis, game.moves) {
-        val dateLabel = DateUtils.formatHistoryTimestamp(game.timestampMillis)
-        "$dateLabel · ${numberFormat.format(game.moves)} moves"
+    val dateLabel = remember(game.timestampMillis) {
+        DateUtils.formatHistoryTimestamp(game.timestampMillis)
     }
+    val metaText = stringResource(
+        R.string.history_meta_format,
+        dateLabel,
+        numberFormat.format(game.moves),
+    )
 
     Surface(
         modifier = Modifier.fillMaxWidth(),

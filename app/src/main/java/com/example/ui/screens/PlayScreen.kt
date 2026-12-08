@@ -32,6 +32,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.Undo
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
@@ -65,7 +66,10 @@ import com.example.data.UserSettings
 import com.example.game.Direction
 import com.example.game.GameMode
 import com.example.game.GameState
-import com.example.ui.components.AnimatedLogoMark
+import com.example.ui.ComboCelebration
+import com.example.ui.MilestoneCelebration
+import com.example.ui.components.ComboBanner
+import com.example.ui.components.ConfettiCelebrationOverlay
 import com.example.ui.components.GameBoard
 import com.example.ui.theme.ManropeFontFamily
 import com.example.ui.theme.PuzzleTheme
@@ -76,13 +80,16 @@ import java.text.NumberFormat
 fun PlayScreen(
     gameState: GameState,
     settings: UserSettings,
+    dailyStreak: Int,
     lastScoreDelta: Pair<Long, Int>?,
+    comboCelebration: ComboCelebration?,
+    milestoneCelebration: MilestoneCelebration?,
     onSwipe: (Direction) -> Unit,
     onNewGame: () -> Unit,
     onUndo: () -> Unit,
     onKeepGoing: () -> Unit,
     onExitDailyToClassic: () -> Unit,
-    onLogoClick: () -> Unit = {},
+    onOpenDaily: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val palette = PuzzleTheme.palette
@@ -105,7 +112,7 @@ fun PlayScreen(
         runCatching { focusRequester.requestFocus() }
     }
 
-    Column(
+    Box(
         modifier = modifier
             .fillMaxSize()
             .focusRequester(focusRequester)
@@ -127,21 +134,24 @@ fun PlayScreen(
                     }
                     else -> false
                 }
-            }
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
+            },
     ) {
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
         Column(
             modifier = Modifier.widthIn(max = 460.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),
         ) {
-            // Header: Animated Logo + 2048 title + Score & Best cards
+            // Header: 2048 title + Score & Best cards
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-                val isCompactWidth = maxWidth < 350.dp
-                val logoSize = if (isCompactWidth) 38.dp else 44.dp
-                val titleFontSize = if (isCompactWidth) 32.sp else 40.sp
-                val scoreMinWidth = if (isCompactWidth) 74.dp else 88.dp
+                val isCompactWidth = maxWidth < 340.dp
+                val titleFontSize = if (isCompactWidth) 38.sp else 46.sp
+                val scoreMinWidth = if (isCompactWidth) 76.dp else 88.dp
 
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -152,25 +162,16 @@ fun PlayScreen(
                         modifier = Modifier.weight(1f, fill = false),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Row(
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        ) {
-                            AnimatedLogoMark(
-                                size = logoSize,
-                                onClick = onLogoClick,
-                            )
-                            Text(
-                                text = stringResource(R.string.app_name),
-                                color = palette.text,
-                                fontFamily = ManropeFontFamily,
-                                fontWeight = FontWeight.ExtraBold,
-                                fontSize = titleFontSize,
-                                lineHeight = titleFontSize,
-                                letterSpacing = (-1.5).sp,
-                                maxLines = 1,
-                            )
-                        }
+                        Text(
+                            text = stringResource(R.string.app_name),
+                            color = palette.text,
+                            fontFamily = ManropeFontFamily,
+                            fontWeight = FontWeight.ExtraBold,
+                            fontSize = titleFontSize,
+                            lineHeight = titleFontSize,
+                            letterSpacing = (-2).sp,
+                            maxLines = 1,
+                        )
                         if (gameState.mode == GameMode.DAILY) {
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
@@ -216,6 +217,10 @@ fun PlayScreen(
                                 fontSize = 13.sp,
                             )
                         }
+                        StreakFlameBadge(
+                            streak = dailyStreak,
+                            onClick = onOpenDaily,
+                        )
                     }
 
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -287,12 +292,13 @@ fun PlayScreen(
                     )
                 }
 
+                val undoEnabled = gameState.canUndo && !gameState.showWinOverlay
                 OutlinedButton(
                     onClick = onUndo,
-                    enabled = gameState.canUndo,
+                    enabled = undoEnabled,
                     modifier = Modifier
                         .height(48.dp)
-                        .alpha(if (gameState.canUndo) 1f else 0.45f)
+                        .alpha(if (undoEnabled) 1f else 0.45f)
                         .testTag("undo_button"),
                     shape = RoundedCornerShape(24.dp),
                     border = BorderStroke(1.dp, palette.border),
@@ -320,16 +326,24 @@ fun PlayScreen(
                 }
             }
 
-            // Centered 4x4 Game Board
-            GameBoard(
-                gameState = gameState,
-                boardTheme = settings.boardTheme,
-                onSwipe = onSwipe,
-                onKeepGoing = onKeepGoing,
-                onNewGame = onNewGame,
-                onUndo = onUndo,
-                modifier = Modifier.fillMaxWidth(),
-            )
+            // Centered 4x4 Game Board + Floating Combo Banner
+            Box(modifier = Modifier.fillMaxWidth()) {
+                GameBoard(
+                    gameState = gameState,
+                    boardTheme = settings.boardTheme,
+                    onSwipe = onSwipe,
+                    onKeepGoing = onKeepGoing,
+                    onNewGame = onNewGame,
+                    onUndo = onUndo,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                ComboBanner(
+                    combo = comboCelebration,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = 12.dp),
+                )
+            }
 
             // How to Play Card
             Surface(
@@ -378,6 +392,51 @@ fun PlayScreen(
                     }
                 }
             }
+        }
+        }
+
+        ConfettiCelebrationOverlay(
+            celebration = milestoneCelebration,
+        )
+    }
+}
+
+@Composable
+private fun StreakFlameBadge(
+    streak: Int,
+    onClick: () -> Unit,
+) {
+    val palette = PuzzleTheme.palette
+    val hasStreak = streak > 0
+    Surface(
+        modifier = Modifier
+            .padding(top = 2.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .testTag("play_daily_streak_badge"),
+        shape = RoundedCornerShape(12.dp),
+        color = if (hasStreak) palette.accentPeach else palette.surface,
+        border = if (hasStreak) null else BorderStroke(1.dp, palette.border),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Icon(
+                imageVector = Icons.Rounded.LocalFireDepartment,
+                contentDescription = null,
+                tint = if (hasStreak) palette.accentPeachText else palette.muted,
+                modifier = Modifier.size(14.dp),
+            )
+            Text(
+                text = stringResource(R.string.play_daily_streak_format, streak),
+                color = if (hasStreak) palette.accentPeachText else palette.muted,
+                fontFamily = ManropeFontFamily,
+                fontWeight = FontWeight.Bold,
+                fontSize = 11.sp,
+                maxLines = 1,
+            )
         }
     }
 }

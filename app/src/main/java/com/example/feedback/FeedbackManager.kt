@@ -111,20 +111,24 @@ class FeedbackManager(context: Context) {
         if (!moved) return
 
         if (settings.hapticsEnabled) {
-            triggerHaptic(
-                durationMs = when {
-                    reached2048FirstTime -> 32L
-                    gameOverJustNow -> 28L
-                    mergedValues.isNotEmpty() -> 16L
-                    else -> 8L
-                },
-                amplitude = when {
-                    reached2048FirstTime -> 180
-                    gameOverJustNow -> 150
-                    mergedValues.isNotEmpty() -> 110
-                    else -> 55
-                },
-            )
+            if (mergedValues.size >= 3 && !reached2048FirstTime && !gameOverJustNow) {
+                triggerComboHaptic()
+            } else {
+                triggerHaptic(
+                    durationMs = when {
+                        reached2048FirstTime -> 32L
+                        gameOverJustNow -> 28L
+                        mergedValues.isNotEmpty() -> 16L
+                        else -> 8L
+                    },
+                    amplitude = when {
+                        reached2048FirstTime -> 180
+                        gameOverJustNow -> 150
+                        mergedValues.isNotEmpty() -> 110
+                        else -> 55
+                    },
+                )
+            }
         }
 
         val effect = SoundEventResolver.resolveMoveEffect(
@@ -183,10 +187,10 @@ class FeedbackManager(context: Context) {
             activeStreams[effect]?.let { prevStream ->
                 pool.stop(prevStream)
             }
-            // Also silence slide/merge chatter when victory or game over plays
+            // Silence active slide/merge chatter when victory or game over plays
             if (effect == SoundEffect.VICTORY_2048 || effect == SoundEffect.GAME_OVER) {
-                activeStreams[SoundEffect.TILE_SLIDE]?.let { pool.stop(it) }
-                activeStreams[SoundEffect.TILE_MERGE]?.let { pool.stop(it) }
+                activeStreams.values.forEach { pool.stop(it) }
+                activeStreams.clear()
             }
             val priority = if (effect == SoundEffect.VICTORY_2048 || effect == SoundEffect.GAME_OVER) 2 else 1
             val streamId = pool.play(soundId, volume, volume, priority, 0, 1f)
@@ -252,14 +256,7 @@ class FeedbackManager(context: Context) {
 
     private fun triggerHaptic(durationMs: Long, amplitude: Int) {
         runCatching {
-            val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-                val manager = appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
-                manager?.defaultVibrator
-            } else {
-                @Suppress("DEPRECATION")
-                appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
-            }
-            if (vibrator == null || !vibrator.hasVibrator()) return
+            val vibrator = resolveVibrator() ?: return
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                 vibrator.vibrate(VibrationEffect.createOneShot(durationMs, amplitude.coerceIn(1, 255)))
             } else {
@@ -267,6 +264,31 @@ class FeedbackManager(context: Context) {
                 vibrator.vibrate(durationMs)
             }
         }
+    }
+
+    private fun triggerComboHaptic() {
+        runCatching {
+            val vibrator = resolveVibrator() ?: return
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val timings = longArrayOf(0L, 20L, 45L, 32L)
+                val amplitudes = intArrayOf(0, 170, 0, 240)
+                vibrator.vibrate(VibrationEffect.createWaveform(timings, amplitudes, -1))
+            } else {
+                @Suppress("DEPRECATION")
+                vibrator.vibrate(longArrayOf(0L, 20L, 45L, 32L), -1)
+            }
+        }
+    }
+
+    private fun resolveVibrator(): Vibrator? {
+        val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val manager = appContext.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
+            manager?.defaultVibrator
+        } else {
+            @Suppress("DEPRECATION")
+            appContext.getSystemService(Context.VIBRATOR_SERVICE) as? Vibrator
+        }
+        return if (vibrator != null && vibrator.hasVibrator()) vibrator else null
     }
 
     fun release() {

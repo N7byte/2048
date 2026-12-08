@@ -28,6 +28,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -39,10 +44,12 @@ import androidx.compose.ui.unit.sp
 import com.example.R
 import com.example.data.BoardTheme
 import com.example.data.DailySummary
+import com.example.data.DateUtils
 import com.example.game.GameEngine
 import com.example.ui.theme.BoardThemeColors
 import com.example.ui.theme.ManropeFontFamily
 import com.example.ui.theme.PuzzleTheme
+import kotlinx.coroutines.delay
 
 @Composable
 fun DailyScreen(
@@ -52,6 +59,16 @@ fun DailyScreen(
     modifier: Modifier = Modifier,
 ) {
     val palette = PuzzleTheme.palette
+    var countdown by remember(dailySummary.hoursUntilNext, dailySummary.minutesUntilNext) {
+        mutableStateOf(dailySummary.hoursUntilNext to dailySummary.minutesUntilNext)
+    }
+
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(30_000L)
+            countdown = DateUtils.timeUntilMidnight()
+        }
+    }
 
     Column(
         modifier = modifier
@@ -317,8 +334,8 @@ fun DailyScreen(
                     Text(
                         text = stringResource(
                             R.string.daily_next_puzzle_format,
-                            dailySummary.hoursUntilNext,
-                            dailySummary.minutesUntilNext,
+                            countdown.first,
+                            countdown.second,
                         ),
                         color = palette.muted,
                         fontFamily = ManropeFontFamily,

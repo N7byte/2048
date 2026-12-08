@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2048 Daily Challenge</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap">
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:48px 24px 16px;display:flex;flex-direction:column;gap:20px;background:#F7F3EA;font-family:'Manrope',system-ui,sans-serif;color:#2A2620">
+  <div style="display:flex;flex-direction:column;gap:4px">
+    <h1 style="margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-1px">Daily Challenge</h1>
+    <span style="font-size:14px;font-weight:600;color:#6B604F">Tuesday, 8 December</span>
+  </div>
+
+  <div style="padding:16px;border-radius:20px;background:#FFFCF5;border:1px solid #E8E1D2;display:flex;flex-direction:column;gap:14px">
+    <div style="display:flex;align-items:center;justify-content:space-between">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div style="width:36px;height:36px;border-radius:18px;background:#F9C9A4;color:#5A3417;display:flex;align-items:center;justify-content:center">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3 0-6 1-9z"></path></svg>
+        </div>
+        <div style="display:flex;flex-direction:column">
+          <span style="font-size:16px;font-weight:800">6 day streak</span>
+          <span style="font-size:12px;font-weight:600;color:#6B604F">Best streak: 14 days</span>
+        </div>
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between">
+      <sc-for list="{{days}}" as="d" hint-placeholder-count="7">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:6px">
+          <span style="font-size:11px;font-weight:700;color:#6B604F">{{d.label}}</span>
+          <div style="width:36px;height:36px;border-radius:18px;box-sizing:border-box;background:{{d.bg}};color:{{d.fg}};border:{{d.border}};display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800">
+            <sc-if value="{{d.done}}" hint-placeholder-val="{{true}}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"></path></svg>
+            </sc-if>
+            <sc-if value="{{d.today}}" hint-placeholder-val="{{false}}">
+              <span>{{d.num}}</span>
+            </sc-if>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="padding:18px;border-radius:24px;background:#FFFCF5;border:1px solid #E8E1D2;display:flex;flex-direction:column;align-items:center;gap:16px">
+    <div style="width:100%;display:flex;flex-direction:column;gap:2px">
+      <span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#6B604F">TODAY'S GOAL</span>
+      <span style="font-size:20px;font-weight:800">Reach 512 in 150 moves</span>
+      <span style="font-size:13px;font-weight:500;color:#6B604F">Everyone gets the same starting board today.</span>
+    </div>
+    <div style="width:216px;height:216px;box-sizing:border-box;padding:8px;border-radius:18px;background:#E3DBC9;display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:8px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="16">
+        <div style="height:44px;border-radius:10px;background:{{c.bg}};color:{{c.fg}};font-size:18px;font-weight:800;display:flex;align-items:center;justify-content:center">{{c.label}}</div>
+      </sc-for>
+    </div>
+    <button style="width:100%;height:52px;border:0;border-radius:26px;background:#2E2A24;color:#FBF8F1;font-size:16px;font-weight:700;cursor:pointer">Play Today's Challenge</button>
+    <span style="font-size:12px;font-weight:600;color:#6B604F">Next puzzle in 3h 27m</span>
+  </div>
+
+  <nav style="margin-top:auto;display:flex;justify-content:space-between;padding:6px;border-radius:26px;background:#FFFCF5;border:1px solid #E8E1D2">
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
+      Play
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:#2E2A24;color:#FBF8F1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+      Daily
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>
+      Stats
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+      History
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const labels = ['W', 'T', 'F', 'S', 'S', 'M', 'T'];
+    const days = labels.map((l, i) => {
+      const today = i === 6;
+      return {
+        label: l, num: String(2 + i), today, done: !today,
+        bg: today ? '#FFFCF5' : '#F9C9A4', fg: today ? '#2A2620' : '#5A3417',
+        border: today ? '2px solid #2E2A24' : 'none'
+      };
+    });
+    const fills = { 2: ['#FBF1DC', '#5B4B33'], 4: ['#F6E3BD', '#5B4B33'], 8: ['#F9C9A4', '#5A3417'] };
+    const start = [0, 2, 0, 0, 4, 0, 0, 2, 0, 0, 8, 0, 2, 0, 0, 4];
+    const cells = start.map((v) => v
+      ? { label: String(v), bg: fills[v][0], fg: fills[v][1] }
+      : { label: '', bg: '#D8CFBA', fg: '#2A2620' });
+    return { days, cells };
+  }
+}
+</script>
+</body>
+</html>

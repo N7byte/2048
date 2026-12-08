@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2048 Home</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap">
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:48px 24px 16px;display:flex;flex-direction:column;gap:24px;background:{{t.bg}};font-family:'Manrope',system-ui,sans-serif;color:{{t.text}}">
+  <div style="display:flex;align-items:center;justify-content:space-between">
+    <div style="display:flex;flex-direction:column;gap:4px">
+      <h1 style="margin:0;font-size:48px;line-height:1;font-weight:800;letter-spacing:-2px">2048</h1>
+      <span style="font-size:13px;font-weight:600;color:{{t.muted}}">Join the tiles</span>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div style="width:96px;box-sizing:border-box;padding:8px 10px;border-radius:14px;background:{{t.surface}};border:1px solid {{t.border}};display:flex;flex-direction:column;gap:2px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:1px;color:{{t.muted}}">SCORE</span>
+        <span style="font-size:20px;font-weight:800">{{score}}</span>
+      </div>
+      <div style="width:96px;box-sizing:border-box;padding:8px 10px;border-radius:14px;background:{{t.surface}};border:1px solid {{t.border}};display:flex;flex-direction:column;gap:2px">
+        <span style="font-size:11px;font-weight:700;letter-spacing:1px;color:{{t.muted}}">BEST</span>
+        <span style="font-size:20px;font-weight:800">{{best}}</span>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;gap:10px;align-items:center">
+    <button style="flex:1;height:48px;border:0;border-radius:24px;background:{{t.primary}};color:{{t.primaryText}};font-size:15px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+      New Game
+    </button>
+    <button style="height:48px;padding:0 18px;border-radius:24px;border:1px solid {{t.border}};background:{{t.surface}};color:{{t.text}};font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;cursor:pointer">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"></path><path d="M4 9h10a6 6 0 010 12h-3"></path></svg>
+      Undo
+    </button>
+    <button aria-label="Toggle theme" style="width:48px;height:48px;border-radius:24px;border:1px solid {{t.border}};background:{{t.surface}};color:{{t.text}};display:flex;align-items:center;justify-content:center;cursor:pointer">
+      <sc-if value="{{isDark}}" hint-placeholder-val="{{false}}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>
+      </sc-if>
+      <sc-if value="{{isLight}}" hint-placeholder-val="{{true}}">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"></path></svg>
+      </sc-if>
+    </button>
+  </div>
+
+  <div style="position:relative;width:342px;height:342px">
+    <div style="width:342px;height:342px;box-sizing:border-box;padding:10px;border-radius:22px;background:{{t.board}};display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px">
+      <sc-for list="{{cells}}" as="c" hint-placeholder-count="16">
+        <div style="height:73px;border-radius:14px;background:{{c.bg}};color:{{c.color}};font-size:{{c.size}};font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:{{c.shadow}}">{{c.label}}</div>
+      </sc-for>
+    </div>
+    <sc-if value="{{showWin}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute;top:0;left:0;right:0;bottom:0;box-sizing:border-box;padding:24px;border-radius:22px;background:{{t.overlay}};backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center">
+        <span style="font-size:44px;line-height:1.1;font-weight:800;letter-spacing:-1px;color:{{t.gold}}">You made 2048!</span>
+        <span style="font-size:14px;font-weight:600;color:{{t.muted}};margin-bottom:14px">Keep going to chase a higher tile.</span>
+        <button style="width:220px;height:48px;border:0;border-radius:24px;background:{{t.primary}};color:{{t.primaryText}};font-size:15px;font-weight:700;cursor:pointer">Keep Going</button>
+        <button style="width:220px;height:48px;border-radius:24px;border:1px solid {{t.border}};background:{{t.surface}};color:{{t.text}};font-size:15px;font-weight:700;cursor:pointer">New Game</button>
+      </div>
+    </sc-if>
+    <sc-if value="{{showOver}}" hint-placeholder-val="{{false}}">
+      <div style="position:absolute;top:0;left:0;right:0;bottom:0;box-sizing:border-box;padding:24px;border-radius:22px;background:{{t.overlay}};backdrop-filter:blur(4px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;text-align:center">
+        <span style="font-size:40px;line-height:1.1;font-weight:800;letter-spacing:-1px">Game Over</span>
+        <span style="font-size:14px;font-weight:600;color:{{t.muted}};margin-bottom:14px">No moves left. Final score 3,964</span>
+        <button style="width:220px;height:48px;border:0;border-radius:24px;background:{{t.primary}};color:{{t.primaryText}};font-size:15px;font-weight:700;cursor:pointer">Try Again</button>
+        <button style="width:220px;height:48px;border-radius:24px;border:1px solid {{t.border}};background:{{t.surface}};color:{{t.text}};font-size:15px;font-weight:700;cursor:pointer">Undo Last Move</button>
+      </div>
+    </sc-if>
+  </div>
+
+  <div style="display:flex;gap:12px;padding:14px 16px;border-radius:20px;background:{{t.surface}};border:1px solid {{t.border}}">
+    <div style="flex:none;width:36px;height:36px;border-radius:18px;background:{{t.board}};display:flex;align-items:center;justify-content:center">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 11v5M12 8h.01"></path></svg>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:2px;min-width:0">
+      <span style="font-size:14px;font-weight:800">How to play</span>
+      <span style="font-size:13px;line-height:1.45;font-weight:500;color:{{t.muted}}">Swipe to slide all tiles. When two equal tiles touch, they merge. Reach 2048!</span>
+    </div>
+  </div>
+
+  <nav style="margin-top:auto;display:flex;justify-content:space-between;padding:6px;border-radius:26px;background:{{t.surface}};border:1px solid {{t.border}}">
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:{{t.primary}};color:{{t.primaryText}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
+      Play
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:{{t.muted}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+      Daily
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:{{t.muted}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>
+      Stats
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:{{t.muted}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+      History
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:{{t.muted}};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light"},"overlay":{"editor":"enum","options":["none","win","over"],"default":"none"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const dark = (this.props.theme ?? 'light') === 'dark';
+    const overlay = this.props.overlay ?? 'none';
+    const t = dark
+      ? { bg: '#17161C', surface: '#23212B', border: '#34313D', board: '#2C2934', cell: '#3B3745', text: '#F3EEE3', muted: '#B5ACC0', primary: '#F3EEE3', primaryText: '#17161C', overlay: 'rgba(23,22,28,0.88)', gold: '#F3D36B' }
+      : { bg: '#F7F3EA', surface: '#FFFCF5', border: '#E8E1D2', board: '#E3DBC9', cell: '#D8CFBA', text: '#2A2620', muted: '#6B604F', primary: '#2E2A24', primaryText: '#FBF8F1', overlay: 'rgba(247,243,234,0.88)', gold: '#8A6400' };
+    const fills = {
+      2: ['#FBF1DC', '#5B4B33'], 4: ['#F6E3BD', '#5B4B33'], 8: ['#F9C9A4', '#5A3417'],
+      16: ['#F6B49A', '#5A2A17'], 32: ['#F2A2A2', '#5A1E1E'], 64: ['#E98F9C', '#4D1220'],
+      128: ['#C9B8F0', '#2E2152'], 256: ['#A9C3F2', '#172B52'], 512: ['#9ED8D0', '#0F3A35'],
+      1024: ['#A8DDA0', '#17381A'], 2048: ['#F3D36B', '#4A3A00']
+    };
+    const boards = {
+      none: [2, 4, 0, 8, 0, 16, 32, 2, 4, 64, 128, 16, 0, 8, 256, 512],
+      win: [2, 8, 32, 4, 4, 16, 64, 128, 8, 32, 256, 512, 2, 4, 1024, 2048],
+      over: [2, 4, 2, 4, 4, 8, 16, 8, 16, 32, 64, 128, 8, 256, 512, 2]
+    };
+    const scores = { none: ['2,468', '12,904'], win: ['21,840', '21,840'], over: ['3,964', '12,904'] };
+    const cells = boards[overlay].map((v) => {
+      if (!v) return { label: '', bg: t.cell, color: t.text, size: '28px', shadow: 'none' };
+      const f = fills[v];
+      return { label: String(v), bg: f[0], color: f[1], size: v >= 1024 ? '22px' : v >= 128 ? '26px' : '30px', shadow: '0 2px 0 rgba(0,0,0,0.10)' };
+    });
+    return {
+      t, isDark: dark, isLight: !dark, cells,
+      showWin: overlay === 'win', showOver: overlay === 'over',
+      score: scores[overlay][0], best: scores[overlay][1]
+    };
+  }
+}
+</script>
+</body>
+</html>

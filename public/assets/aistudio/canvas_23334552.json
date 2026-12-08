@@ -1,0 +1,82 @@
+{
+  "artboards": [
+    {
+      "file": "Main.dc.html",
+      "x": -319,
+      "y": -1775,
+      "w": 382,
+      "h": 708,
+      "title": "Home"
+    },
+    {
+      "file": "Home-Dark.dc.html",
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Home - Dark"
+    },
+    {
+      "file": "Win.dc.html",
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "You Win"
+    },
+    {
+      "file": "Game-Over.dc.html",
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Game Over"
+    },
+    {
+      "file": "Daily.dc.html",
+      "x": 0,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Daily Challenge"
+    },
+    {
+      "file": "Stats.dc.html",
+      "x": 470,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Statistics"
+    },
+    {
+      "file": "History.dc.html",
+      "x": 940,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "History"
+    },
+    {
+      "file": "Settings.dc.html",
+      "x": 1410,
+      "y": 964,
+      "w": 390,
+      "h": 844,
+      "title": "Settings"
+    }
+  ],
+  "annotations": [
+    {
+      "id": "title",
+      "x": 0,
+      "y": -260,
+      "w": 240,
+      "maxW": 1800,
+      "text": "2048 - Mobile UI",
+      "kind": "title1"
+    }
+  ],
+  "launch": {
+    "view": "canvas"
+  }
+}

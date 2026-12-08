@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>2048 Settings</title>
+<script src="./_runtime/react.js"></script>
+<script src="./_runtime/react-dom.js"></script>
+<script src="./_runtime/support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>
+body{margin:0}
+button{font-family:inherit}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&amp;display=swap">
+</helmet>
+<div style="width:390px;height:844px;box-sizing:border-box;padding:48px 24px 16px;display:flex;flex-direction:column;gap:20px;background:#F7F3EA;font-family:'Manrope',system-ui,sans-serif;color:#2A2620">
+  <h1 style="margin:0;font-size:30px;line-height:1.1;font-weight:800;letter-spacing:-1px">Settings</h1>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#6B604F">APPEARANCE</span>
+    <div style="display:flex;padding:4px;border-radius:20px;background:#E3DBC9">
+      <button style="flex:1;height:40px;border:0;border-radius:16px;background:#FFFCF5;color:#2A2620;font-size:14px;font-weight:700;box-shadow:0 1px 3px rgba(0,0,0,0.12)">Light</button>
+      <button style="flex:1;height:40px;border:0;border-radius:16px;background:transparent;color:#4A4234;font-size:14px;font-weight:700">Dark</button>
+      <button style="flex:1;height:40px;border:0;border-radius:16px;background:transparent;color:#4A4234;font-size:14px;font-weight:700">Auto</button>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#6B604F">BOARD THEME</span>
+    <div style="display:grid;grid-template-columns:repeat(4, minmax(0, 1fr));gap:10px">
+      <sc-for list="{{themes}}" as="th" hint-placeholder-count="4">
+        <button style="padding:8px 8px 10px;border-radius:18px;background:{{th.panel}};border:{{th.border}};display:flex;flex-direction:column;align-items:center;gap:8px;color:{{th.fg}};font-size:12px;font-weight:700">
+          <div style="width:100%;box-sizing:border-box;padding:5px;border-radius:12px;background:{{th.board}};display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));gap:5px">
+            <sc-for list="{{th.dots}}" as="d" hint-placeholder-count="4">
+              <div style="height:22px;border-radius:7px;background:{{d}}"></div>
+            </sc-for>
+          </div>
+          {{th.name}}
+        </button>
+      </sc-for>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#6B604F">FEEDBACK</span>
+    <div style="border-radius:20px;background:#FFFCF5;border:1px solid #E8E1D2;display:flex;flex-direction:column">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #E8E1D2">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:15px;font-weight:700">Sound effects</span>
+          <span style="font-size:12px;font-weight:500;color:#6B604F">Slide and merge sounds</span>
+        </div>
+        <button role="switch" aria-checked="true" aria-label="Sound effects" style="width:50px;height:30px;padding:3px;border:0;border-radius:15px;background:#2E2A24;display:flex;justify-content:flex-end;align-items:center">
+          <span style="width:24px;height:24px;border-radius:12px;background:#FBF8F1"></span>
+        </button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:15px;font-weight:700">Haptic feedback</span>
+          <span style="font-size:12px;font-weight:500;color:#6B604F">Light tap on every merge</span>
+        </div>
+        <button role="switch" aria-checked="true" aria-label="Haptic feedback" style="width:50px;height:30px;padding:3px;border:0;border-radius:15px;background:#2E2A24;display:flex;justify-content:flex-end;align-items:center">
+          <span style="width:24px;height:24px;border-radius:12px;background:#FBF8F1"></span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <div style="display:flex;flex-direction:column;gap:10px">
+    <span style="font-size:12px;font-weight:700;letter-spacing:1px;color:#6B604F">MORE</span>
+    <div style="border-radius:20px;background:#FFFCF5;border:1px solid #E8E1D2;display:flex;flex-direction:column">
+      <button style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:0;border-bottom:1px solid #E8E1D2;background:transparent;color:#2A2620;font-size:15px;font-weight:700;text-align:left">
+        How to Play
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#6B604F" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg>
+      </button>
+      <button style="display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border:0;background:transparent;color:#A32B2B;font-size:15px;font-weight:700;text-align:left">
+        Reset saved data
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#A32B2B" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"></path></svg>
+      </button>
+    </div>
+  </div>
+
+  <nav style="margin-top:auto;display:flex;justify-content:space-between;padding:6px;border-radius:26px;background:#FFFCF5;border:1px solid #E8E1D2">
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="2"></rect><rect x="14" y="3" width="7" height="7" rx="2"></rect><rect x="3" y="14" width="7" height="7" rx="2"></rect><rect x="14" y="14" width="7" height="7" rx="2"></rect></svg>
+      Play
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"></rect><path d="M8 3v4M16 3v4M3 10h18"></path></svg>
+      Daily
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"></path></svg>
+      Stats
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:transparent;color:#6B604F;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>
+      History
+    </button>
+    <button style="width:62px;height:56px;border:0;border-radius:20px;background:#2E2A24;color:#FBF8F1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px;font-weight:700">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"></path><circle cx="16" cy="7" r="2"></circle><circle cx="8" cy="17" r="2"></circle></svg>
+      Settings
+    </button>
+  </nav>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const light = { panel: '#FFFCF5', fg: '#2A2620' };
+    const themes = [
+      { name: 'Cream', board: '#E3DBC9', dots: ['#FBF1DC', '#F9C9A4', '#F6B49A', '#F2A2A2'], selected: true },
+      { name: 'Blush', board: '#F3DDE3', dots: ['#FCE4EC', '#F8BBD0', '#F48FB1', '#CE93D8'], selected: false },
+      { name: 'Mint', board: '#D5EBE0', dots: ['#E0F5EC', '#B7E4C7', '#95D5B2', '#74C69D'], selected: false },
+      { name: 'Night', board: '#2C2934', dots: ['#3B3745', '#4B4660', '#7C6FD6', '#B9A7F5'], selected: false }
+    ].map((t) => ({
+      ...t, panel: light.panel, fg: light.fg,
+      border: t.selected ? '2px solid #2E2A24' : '1px solid #E8E1D2'
+    }));
+    return { themes };
+  }
+}
+</script>
+</body>
+</html>

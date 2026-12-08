@@ -1,0 +1,92 @@
+<resources>
+    <string name="app_name">2048</string>
+    <string name="cd_app_logo">2048 app logo</string>
+    <string name="subtitle_join_tiles">Join the tiles</string>
+    <string name="label_score">SCORE</string>
+    <string name="label_best">BEST</string>
+    <string name="action_new_game">New Game</string>
+    <string name="action_undo">Undo</string>
+    <string name="action_keep_going">Keep Going</string>
+    <string name="action_try_again">Try Again</string>
+    <string name="action_undo_last_move">Undo Last Move</string>
+    <string name="how_to_play_title">How to play</string>
+    <string name="how_to_play_body">Swipe to slide all tiles. When two equal tiles touch, they merge. Reach 2048!</string>
+    <string name="win_title">You made 2048!</string>
+    <string name="win_subtitle">Keep going to chase a higher tile.</string>
+    <string name="game_over_title">Game Over</string>
+    <string name="game_over_subtitle_format">No moves left. Final score %1$s</string>
+    <string name="daily_game_over_subtitle_format">Out of moves! Final score %1$s</string>
+    <string name="daily_win_title">Challenge Complete!</string>
+    <string name="daily_win_subtitle_format">Reached %1$d in %2$d moves.</string>
+
+    <string name="nav_play">Play</string>
+    <string name="nav_daily">Daily</string>
+    <string name="nav_stats">Stats</string>
+    <string name="nav_history">History</string>
+    <string name="nav_settings">Settings</string>
+
+    <string name="daily_title">Daily Challenge</string>
+    <string name="daily_streak_format">%1$d day streak</string>
+    <string name="daily_best_streak_format">Best streak: %1$d days</string>
+    <string name="daily_todays_goal">TODAY\'S GOAL</string>
+    <string name="daily_goal_desc_format">Reach %1$d in %2$d moves</string>
+    <string name="daily_goal_sub">Everyone gets the same starting board today.</string>
+    <string name="daily_play_cta">Play Today\'s Challenge</string>
+    <string name="daily_continue_cta">Continue Today\'s Challenge</string>
+    <string name="daily_completed_cta">Completed Today · Play Again</string>
+    <string name="daily_next_puzzle_format">Next puzzle in %1$dh %2$dm</string>
+    <string name="daily_mode_badge_format">Daily · %1$d/%2$d moves</string>
+    <string name="daily_exit_to_classic">Back to Classic</string>
+
+    <string name="stats_title">Statistics</string>
+    <string name="stats_subtitle">Your all-time numbers</string>
+    <string name="stats_games_played">GAMES PLAYED</string>
+    <string name="stats_win_rate">WIN RATE</string>
+    <string name="stats_best_score">BEST SCORE</string>
+    <string name="stats_highest_tile">HIGHEST TILE</string>
+    <string name="stats_tiles_reached">Tiles reached</string>
+    <string name="stats_games_out_of_format">Games out of %1$d</string>
+    <string name="stats_average_score">Average score</string>
+    <string name="stats_total_moves">Total moves</string>
+    <string name="stats_empty_hint">Finish a game or two to see your tile distribution.</string>
+
+    <string name="history_title">Game History</string>
+    <string name="history_count_format">Your last %1$d games</string>
+    <string name="history_empty_title">No games recorded yet</string>
+    <string name="history_empty_subtitle">Your completed classic and daily runs will appear here.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_wins">Wins</string>
+    <string name="filter_daily">Daily</string>
+    <string name="tag_won">Won</string>
+    <string name="tag_over">Game over</string>
+    <string name="tag_daily">Daily</string>
+
+    <string name="settings_title">Settings</string>
+    <string name="settings_board_theme">BOARD THEME</string>
+    <string name="board_theme_cream">Cream</string>
+    <string name="board_theme_blush">Blush</string>
+    <string name="board_theme_mint">Mint</string>
+    <string name="board_theme_night">Night</string>
+    <string name="settings_sound_section">SOUND SETTINGS</string>
+    <string name="settings_master_sound_title">Master sound</string>
+    <string name="settings_master_sound_sub">All sound effects and music</string>
+    <string name="settings_sound_title">Sound effects</string>
+    <string name="settings_sound_sub">Slide, merge, and milestone tones</string>
+    <string name="settings_sfx_volume">Effects volume</string>
+    <string name="settings_music_title">Background music</string>
+    <string name="settings_music_sub">Calm looping soundtrack</string>
+    <string name="settings_music_volume">Music volume</string>
+    <string name="settings_feedback">HAPTICS</string>
+    <string name="settings_haptics_title">Haptic feedback</string>
+    <string name="settings_haptics_sub">Light tap on every merge</string>
+    <string name="settings_more">MORE</string>
+    <string name="settings_how_to_play">How to Play</string>
+    <string name="settings_reset_data">Reset saved data</string>
+    <string name="reset_dialog_title">Reset all saved data?</string>
+    <string name="reset_dialog_body">This clears your best score, current board, daily streak, statistics, and game history.</string>
+    <string name="action_cancel">Cancel</string>
+    <string name="action_reset">Reset</string>
+    <string name="how_to_play_modal_title">How to Play 2048</string>
+    <string name="how_to_play_modal_body">Swipe up, down, left, or right (or use arrow keys) to slide all tiles on the 4×4 board.\n\nWhen two tiles with the same number collide, they merge into their sum (2 + 2 = 4, 4 + 4 = 8).\n\nReach the 2048 tile to win — or keep playing for an even higher score! Use Undo anytime to step back your previous move.</string>
+    <string name="action_got_it">Got it</string>
+</resources>

@@ -210,7 +210,7 @@ fun PlayScreen(
                                         .testTag("exit_daily_button"),
                                     shape = RoundedCornerShape(10.dp),
                                     color = palette.surface,
-                                    border = BorderStroke(1.dp, palette.border),
+                                    border = PuzzleTheme.cardBorder(),
                                 ) {
                                     Text(
                                         text = stringResource(R.string.daily_exit_to_classic),
@@ -317,7 +317,7 @@ fun PlayScreen(
                         .alpha(if (undoEnabled) 1f else 0.45f)
                         .testTag("undo_button"),
                     shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, palette.border),
+                    border = PuzzleTheme.cardBorder(),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = palette.surface,
                         contentColor = palette.text,
@@ -367,7 +367,7 @@ fun PlayScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 color = palette.surface,
-                border = BorderStroke(1.dp, palette.border),
+                border = PuzzleTheme.cardBorder(),
             ) {
                 Row(
                     modifier = Modifier
@@ -433,7 +433,7 @@ private fun StreakFlameBadge(
             .testTag("play_daily_streak_badge"),
         shape = RoundedCornerShape(12.dp),
         color = if (hasStreak) palette.accentPeach else palette.surface,
-        border = if (hasStreak) null else BorderStroke(1.dp, palette.border),
+        border = if (hasStreak && !PuzzleTheme.isGlassy) null else PuzzleTheme.cardBorder(),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
@@ -470,7 +470,7 @@ private fun ScoreCard(
         modifier = modifier.widthIn(min = minWidth),
         shape = RoundedCornerShape(14.dp),
         color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+        border = PuzzleTheme.cardBorder(),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),

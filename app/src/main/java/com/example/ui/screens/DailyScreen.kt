@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -104,7 +105,7 @@ fun DailyScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 color = palette.surface,
-                border = BorderStroke(1.dp, palette.border),
+                border = PuzzleTheme.cardBorder(),
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -214,7 +215,7 @@ fun DailyScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(24.dp),
                 color = palette.surface,
-                border = BorderStroke(1.dp, palette.border),
+                border = PuzzleTheme.cardBorder(),
             ) {
                 Column(
                     modifier = Modifier.padding(18.dp),
@@ -256,11 +257,23 @@ fun DailyScreen(
                     // Mini 4x4 starting board preview
                     val boardBg = BoardThemeColors.boardBackground(boardTheme)
                     val emptyBg = BoardThemeColors.emptyCellBackground(boardTheme)
+                    val isGlassyBoard = boardTheme == BoardTheme.GLASSY
                     Box(
                         modifier = Modifier
                             .size(216.dp)
                             .clip(RoundedCornerShape(18.dp))
                             .background(boardBg)
+                            .then(
+                                if (isGlassyBoard) {
+                                    Modifier.border(
+                                        width = 1.dp,
+                                        color = Color(0x70FFFFFF),
+                                        shape = RoundedCornerShape(18.dp),
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            )
                             .padding(8.dp),
                     ) {
                         Column(
@@ -286,7 +299,18 @@ fun DailyScreen(
                                                 .weight(1f)
                                                 .aspectRatio(1f)
                                                 .clip(RoundedCornerShape(10.dp))
-                                                .background(style?.background ?: emptyBg),
+                                                .background(style?.background ?: emptyBg)
+                                                .then(
+                                                    if (isGlassyBoard && value > 0) {
+                                                        Modifier.border(
+                                                            width = 0.8.dp,
+                                                            color = Color(0x88FFFFFF),
+                                                            shape = RoundedCornerShape(10.dp),
+                                                        )
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                ),
                                             contentAlignment = Alignment.Center,
                                         ) {
                                             if (value > 0 && style != null) {

@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.R
+import com.example.ui.theme.GlassyBackdrop
 import com.example.ui.theme.ManropeFontFamily
 import com.example.ui.theme.PuzzleTheme
 import kotlinx.coroutines.delay
@@ -267,7 +268,7 @@ fun AnimatedLogoIntroOverlay(
         Box(
             modifier = Modifier
                 .fillMaxSize()
-                .background(palette.bg)
+                .background(if (PuzzleTheme.isGlassy) Color.Transparent else palette.bg)
                 .clickable(
                     interactionSource = remember { MutableInteractionSource() },
                     indication = null,
@@ -276,6 +277,9 @@ fun AnimatedLogoIntroOverlay(
                 .testTag("animated_logo_splash"),
             contentAlignment = Alignment.Center,
         ) {
+            if (PuzzleTheme.isGlassy) {
+                GlassyBackdrop(modifier = Modifier.fillMaxSize())
+            }
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(18.dp),

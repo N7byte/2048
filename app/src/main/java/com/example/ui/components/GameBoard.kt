@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -48,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
@@ -118,11 +120,39 @@ fun GameBoard(
         }
     }
 
+    val isGlassyBoard = boardTheme == BoardTheme.GLASSY
     Box(
         modifier = modifier
             .aspectRatio(1f)
             .clip(RoundedCornerShape(22.dp))
             .background(boardBg)
+            .then(
+                if (isGlassyBoard) {
+                    Modifier
+                        .background(
+                            Brush.linearGradient(
+                                colors = listOf(
+                                    Color(0x28FFFFFF),
+                                    Color(0x0AFFFFFF),
+                                    Color(0x1438BDF8),
+                                ),
+                            ),
+                        )
+                        .border(
+                            width = 1.2.dp,
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color(0x94FFFFFF),
+                                    Color(0x28FFFFFF),
+                                    Color(0x52FFFFFF),
+                                ),
+                            ),
+                            shape = RoundedCornerShape(22.dp),
+                        )
+                } else {
+                    Modifier
+                },
+            )
             .testTag("game_board")
             .pointerInput(swipeThresholdPx, canSwipe) {
                 if (!canSwipe) return@pointerInput
@@ -179,7 +209,18 @@ fun GameBoard(
                                 modifier = Modifier
                                     .size(cellSize)
                                     .clip(RoundedCornerShape(14.dp))
-                                    .background(cellBg),
+                                    .background(cellBg)
+                                    .then(
+                                        if (isGlassyBoard) {
+                                            Modifier.border(
+                                                width = 0.75.dp,
+                                                color = Color(0x26FFFFFF),
+                                                shape = RoundedCornerShape(14.dp),
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                             )
                         }
                     }
@@ -367,6 +408,7 @@ private fun AnimatedTileView(
     }
 
     val tileStyle = BoardThemeColors.tileStyle(tile.value, boardTheme)
+    val isGlassyTile = boardTheme == BoardTheme.GLASSY
     val fontSize = when {
         tile.value >= 1024 -> 21.sp
         tile.value >= 128 -> 25.sp
@@ -381,13 +423,45 @@ private fun AnimatedTileView(
                 scaleX = scaleAnim.value
                 scaleY = scaleAnim.value
             }
-            .shadow(
-                elevation = 2.dp,
-                shape = RoundedCornerShape(14.dp),
-                clip = false,
+            .then(
+                if (isGlassyTile) {
+                    Modifier
+                } else {
+                    Modifier.shadow(
+                        elevation = 2.dp,
+                        shape = RoundedCornerShape(14.dp),
+                        clip = false,
+                    )
+                },
             )
             .clip(RoundedCornerShape(14.dp))
-            .background(tileStyle.background),
+            .background(tileStyle.background)
+            .then(
+                if (isGlassyTile) {
+                    Modifier
+                        .background(
+                            Brush.verticalGradient(
+                                colors = listOf(
+                                    Color(0x36FFFFFF),
+                                    Color.Transparent,
+                                ),
+                            ),
+                        )
+                        .border(
+                            width = 1.dp,
+                            brush = Brush.linearGradient(
+                                colors = listOf(
+                                    Color(0x9EFFFFFF),
+                                    Color(0x2EFFFFFF),
+                                    Color(0x5CE0F2FE),
+                                ),
+                            ),
+                            shape = RoundedCornerShape(14.dp),
+                        )
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.Center,
     ) {
         Text(
@@ -591,7 +665,7 @@ private fun BoardOverlay(
                         .height(48.dp)
                         .testTag(secondaryTag),
                     shape = RoundedCornerShape(24.dp),
-                    border = BorderStroke(1.dp, palette.border),
+                    border = PuzzleTheme.cardBorder(),
                     colors = ButtonDefaults.outlinedButtonColors(
                         containerColor = palette.surface,
                         contentColor = palette.text,

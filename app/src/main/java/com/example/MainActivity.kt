@@ -1,5 +1,6 @@
 package com.example
 
+import android.app.Activity
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -19,12 +20,16 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.unit.dp
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -42,6 +47,7 @@ import com.example.ui.screens.HistoryScreen
 import com.example.ui.screens.PlayScreen
 import com.example.ui.screens.SettingsScreen
 import com.example.ui.screens.StatsScreen
+import com.example.ui.theme.GlassyBackdrop
 import com.example.ui.theme.Puzzle2048Theme
 import com.example.ui.theme.PuzzleTheme
 
@@ -51,6 +57,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             val viewModel: GameViewModel = viewModel()
+            val settings by viewModel.settings.collectAsStateWithLifecycle()
             val lifecycleOwner = LocalLifecycleOwner.current
 
             DisposableEffect(lifecycleOwner, viewModel) {
@@ -67,7 +74,19 @@ class MainActivity : ComponentActivity() {
                 }
             }
 
-            Puzzle2048Theme {
+            Puzzle2048Theme(boardTheme = settings.boardTheme) {
+                val view = LocalView.current
+                val isGlassy = PuzzleTheme.isGlassy
+                if (!view.isInEditMode) {
+                    SideEffect {
+                        val window = (view.context as? Activity)?.window
+                        if (window != null) {
+                            val controller = WindowCompat.getInsetsController(window, view)
+                            controller.isAppearanceLightStatusBars = !isGlassy
+                            controller.isAppearanceLightNavigationBars = !isGlassy
+                        }
+                    }
+                }
                 Puzzle2048App(viewModel = viewModel)
             }
         }
@@ -77,6 +96,7 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun Puzzle2048App(viewModel: GameViewModel) {
     val palette = PuzzleTheme.palette
+    val isGlassy = PuzzleTheme.isGlassy
     val selectedTab by viewModel.selectedTab.collectAsStateWithLifecycle()
     val gameState by viewModel.gameState.collectAsStateWithLifecycle()
     val settings by viewModel.settings.collectAsStateWithLifecycle()
@@ -96,10 +116,13 @@ fun Puzzle2048App(viewModel: GameViewModel) {
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
+        if (isGlassy) {
+            GlassyBackdrop(modifier = Modifier.fillMaxSize())
+        }
         BoxWithConstraints(
             modifier = Modifier
                 .fillMaxSize()
-                .background(palette.bg),
+                .background(if (isGlassy) Color.Transparent else palette.bg),
         ) {
         val useSideRail = maxWidth >= 600.dp
 
@@ -133,7 +156,7 @@ fun Puzzle2048App(viewModel: GameViewModel) {
         } else {
             Scaffold(
                 modifier = Modifier.fillMaxSize(),
-                containerColor = palette.bg,
+                containerColor = if (isGlassy) Color.Transparent else palette.bg,
                 contentWindowInsets = WindowInsets.statusBars,
                 bottomBar = {
                     FloatingBottomNav(

@@ -57,9 +57,33 @@ val LightPuzzlePalette = PuzzlePalette(
     danger = Color(0xFFA32B2B),
 )
 
+val GlassyPuzzlePalette = PuzzlePalette(
+    bg = Color(0xFF0C162C),
+    surface = Color(0x2BFFFFFF),
+    border = Color(0x52FFFFFF),
+    board = Color(0x24FFFFFF),
+    cell = Color(0x1CFFFFFF),
+    text = Color(0xFFF8FAFC),
+    muted = Color(0xFFC8D9F0),
+    primary = Color(0xEBFFFFFF),
+    primaryText = Color(0xFF0E1B36),
+    overlay = Color(0xD40C162D),
+    gold = Color(0xFFFFE082),
+    accentPeach = Color(0x47FFAD85),
+    accentPeachText = Color(0xFFFFE4D6),
+    accentGreen = Color(0x455EEAD4),
+    accentGreenText = Color(0xFFD5FFF6),
+    accentLavender = Color(0x47A78BFA),
+    accentLavenderText = Color(0xFFF0EBFF),
+    accentGold = Color(0x52FCD34D),
+    accentGoldText = Color(0xFFFFF8D6),
+    danger = Color(0xFFFF8E8E),
+)
+
 object BoardThemeColors {
     fun boardBackground(theme: BoardTheme): Color = when (theme) {
         BoardTheme.AURORA -> Color(0xFF1E2238)
+        BoardTheme.GLASSY -> Color(0x26FFFFFF)
         BoardTheme.CREAM -> Color(0xFFE3DBC9)
         BoardTheme.BLUSH -> Color(0xFFF3DDE3)
         BoardTheme.MINT -> Color(0xFFD5EBE0)
@@ -68,6 +92,7 @@ object BoardThemeColors {
 
     fun emptyCellBackground(theme: BoardTheme): Color = when (theme) {
         BoardTheme.AURORA -> Color(0xFF2B3150)
+        BoardTheme.GLASSY -> Color(0x18FFFFFF)
         BoardTheme.CREAM -> Color(0xFFD8CFBA)
         BoardTheme.BLUSH -> Color(0xFFE8CBD3)
         BoardTheme.MINT -> Color(0xFFC3E0D1)
@@ -80,6 +105,12 @@ object BoardThemeColors {
             Color(0xFF7AC8F5),
             Color(0xFFA78DF5),
             Color(0xFFFFE066),
+        )
+        BoardTheme.GLASSY -> listOf(
+            Color(0x52E0F2FE),
+            Color(0x5C7DD3FC),
+            Color(0x66A78BFA),
+            Color(0x88FDE047),
         )
         BoardTheme.CREAM -> listOf(
             Color(0xFFFBF1DC),
@@ -109,10 +140,26 @@ object BoardThemeColors {
 
     fun tileStyle(value: Int, theme: BoardTheme): TileStyle = when (theme) {
         BoardTheme.AURORA -> auroraTileStyle(value)
+        BoardTheme.GLASSY -> glassyTileStyle(value)
         BoardTheme.CREAM -> creamTileStyle(value)
         BoardTheme.BLUSH -> blushTileStyle(value)
         BoardTheme.MINT -> mintTileStyle(value)
         BoardTheme.NIGHT -> nightTileStyle(value)
+    }
+
+    private fun glassyTileStyle(value: Int): TileStyle = when (value) {
+        2 -> TileStyle(Color(0x3DFFFFFF), Color(0xFFF8FAFC))
+        4 -> TileStyle(Color(0x4D93C5FD), Color(0xFFF0F9FF))
+        8 -> TileStyle(Color(0x5C38BDF8), Color(0xFFFFFFFF))
+        16 -> TileStyle(Color(0x612DD4BF), Color(0xFFFFFFFF))
+        32 -> TileStyle(Color(0x66818CF8), Color(0xFFFFFFFF))
+        64 -> TileStyle(Color(0x6EA855F7), Color(0xFFFFFFFF))
+        128 -> TileStyle(Color(0x73EC4899), Color(0xFFFFFFFF))
+        256 -> TileStyle(Color(0x78FB7185), Color(0xFFFFFFFF))
+        512 -> TileStyle(Color(0x7DF59E0B), Color(0xFFFFFFFF))
+        1024 -> TileStyle(Color(0x88FBBF24), Color(0xFF1F1600))
+        2048 -> TileStyle(Color(0xA6FDE047), Color(0xFF1F1600))
+        else -> TileStyle(Color(0x991E293B), Color(0xFFF8FAFC))
     }
 
     private fun auroraTileStyle(value: Int): TileStyle = when (value) {

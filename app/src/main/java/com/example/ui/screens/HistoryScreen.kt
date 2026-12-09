@@ -2,6 +2,7 @@ package com.example.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -30,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -123,7 +125,7 @@ fun HistoryScreen(
                         .padding(top = 8.dp),
                     shape = RoundedCornerShape(20.dp),
                     color = palette.surface,
-                    border = BorderStroke(1.dp, palette.border),
+                    border = PuzzleTheme.cardBorder(),
                 ) {
                     Column(
                         modifier = Modifier
@@ -199,7 +201,7 @@ private fun FilterPill(
             .testTag(tag),
         shape = RoundedCornerShape(20.dp),
         color = if (selected) palette.primary else palette.surface,
-        border = if (selected) null else BorderStroke(1.dp, palette.border),
+        border = if (selected) null else PuzzleTheme.cardBorder(),
     ) {
         Box(
             modifier = Modifier.padding(horizontal = 18.dp, vertical = 9.dp),
@@ -260,7 +262,7 @@ private fun HistoryRowCard(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(18.dp),
         color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+        border = PuzzleTheme.cardBorder(),
     ) {
         Row(
             modifier = Modifier
@@ -273,7 +275,18 @@ private fun HistoryRowCard(
                 modifier = Modifier
                     .size(52.dp)
                     .clip(RoundedCornerShape(14.dp))
-                    .background(tileStyle.background),
+                    .background(tileStyle.background)
+                    .then(
+                        if (boardTheme == BoardTheme.GLASSY) {
+                            Modifier.border(
+                                width = 0.8.dp,
+                                color = Color(0x88FFFFFF),
+                                shape = RoundedCornerShape(14.dp),
+                            )
+                        } else {
+                            Modifier
+                        },
+                    ),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(

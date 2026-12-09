@@ -4,6 +4,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -130,7 +131,7 @@ fun StatsScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(20.dp),
                 color = palette.surface,
-                border = BorderStroke(1.dp, palette.border),
+                border = PuzzleTheme.cardBorder(),
             ) {
                 Column(
                     modifier = Modifier.padding(16.dp),
@@ -191,7 +192,18 @@ fun StatsScreen(
                                     .width(52.dp)
                                     .height(30.dp)
                                     .clip(RoundedCornerShape(10.dp))
-                                    .background(style.background),
+                                    .background(style.background)
+                                    .then(
+                                        if (boardTheme == BoardTheme.GLASSY) {
+                                            Modifier.border(
+                                                width = 0.8.dp,
+                                                color = Color(0x88FFFFFF),
+                                                shape = RoundedCornerShape(10.dp),
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    ),
                                 contentAlignment = Alignment.Center,
                             ) {
                                 Text(
@@ -268,7 +280,11 @@ private fun StatHighlightCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
         color = bg,
-        border = border?.let { BorderStroke(1.dp, it) },
+        border = if (PuzzleTheme.isGlassy) {
+            PuzzleTheme.cardBorder()
+        } else {
+            border?.let { BorderStroke(1.dp, it) }
+        },
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
@@ -306,7 +322,7 @@ private fun SecondaryStatCard(
         modifier = modifier,
         shape = RoundedCornerShape(20.dp),
         color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+        border = PuzzleTheme.cardBorder(),
     ) {
         Column(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),

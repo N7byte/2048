@@ -82,7 +82,7 @@ fun FloatingBottomNav(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(26.dp),
             color = palette.surface,
-            border = BorderStroke(1.dp, palette.border),
+            border = PuzzleTheme.cardBorder(),
         ) {
             Row(
                 modifier = Modifier
@@ -146,7 +146,7 @@ fun SideNavRail(
             .width(88.dp),
         shape = RoundedCornerShape(26.dp),
         color = palette.surface,
-        border = BorderStroke(1.dp, palette.border),
+        border = PuzzleTheme.cardBorder(),
     ) {
         Column(
             modifier = Modifier

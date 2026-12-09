@@ -116,9 +116,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     private val _milestoneCelebration = MutableStateFlow<MilestoneCelebration?>(null)
     val milestoneCelebration: StateFlow<MilestoneCelebration?> = _milestoneCelebration.asStateFlow()
 
+    private val _gameOverRestartSeconds = MutableStateFlow<Int?>(null)
+    val gameOverRestartSeconds: StateFlow<Int?> = _gameOverRestartSeconds.asStateFlow()
+
     private var clearGhostJob: Job? = null
     private var clearComboJob: Job? = null
     private var clearMilestoneJob: Job? = null
+    private var autoRestartJob: Job? = null
+    private var inMemoryClassicState: GameState? = null
     private var recordedClassicWin = false
     private var recordedClassicLoss = false
     private var recordedDailyWin = false
@@ -131,21 +136,8 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             }
         }
         viewModelScope.launch {
-            val saved = repository.loadClassicGame()
-            if (saved != null && saved.tiles.isNotEmpty()) {
-                _gameState.value = saved
-                recordedClassicWin = saved.hasWon
-                recordedClassicLoss = saved.isGameOver
-            } else {
-                val best = repository.bestScoreFlow.first()
-                val fresh = GameState(
-                    mode = GameMode.CLASSIC,
-                    tiles = GameEngine.createClassicBoard(),
-                    bestScore = best,
-                )
-                _gameState.value = fresh
-                repository.saveClassicGame(fresh)
-            }
+            val best = repository.bestScoreFlow.first()
+            startFreshClassicGame(best)
         }
         viewModelScope.launch {
             repository.bestScoreFlow.collect { best ->
@@ -188,6 +180,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
         val gameOverJustNow = !current.isGameOver && next.isGameOver
 
         _gameState.value = next
+        if (next.mode == GameMode.CLASSIC) {
+            inMemoryClassicState = next
+        }
+
+        if (gameOverJustNow) {
+            scheduleAutoRestartOnGameOver()
+        }
 
         if (result.scoreGained > 0) {
             _lastScoreDelta.value = System.nanoTime() to result.scoreGained
@@ -272,9 +271,13 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     fun undo() {
         val current = _gameState.value
         if (!current.canUndo) return
+        cancelAutoRestartOnGameOver()
         feedbackManager.playUndo(settings.value)
         val undone = GameEngine.undo(current)
         _gameState.value = undone
+        if (undone.mode == GameMode.CLASSIC) {
+            inMemoryClassicState = undone
+        }
         viewModelScope.launch {
             persistActiveGame(undone)
         }
@@ -291,6 +294,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
 
     fun startNewGame() {
         val current = _gameState.value
+        cancelAutoRestartOnGameOver()
         feedbackManager.playNewGame(settings.value)
         viewModelScope.launch {
             if (current.moves >= 4 && !current.isGameOver && !current.hasWon) {
@@ -319,13 +323,14 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun switchToClassic() {
+        cancelAutoRestartOnGameOver()
         feedbackManager.playButtonClick(settings.value)
         viewModelScope.launch {
-            val saved = repository.loadClassicGame()
-            if (saved != null && saved.tiles.isNotEmpty()) {
-                _gameState.value = saved
-                recordedClassicWin = saved.hasWon
-                recordedClassicLoss = saved.isGameOver
+            val sessionClassic = inMemoryClassicState
+            if (sessionClassic != null && sessionClassic.tiles.isNotEmpty() && !sessionClassic.isGameOver) {
+                _gameState.value = sessionClassic
+                recordedClassicWin = sessionClassic.hasWon
+                recordedClassicLoss = sessionClassic.isGameOver
             } else {
                 startFreshClassicGame(_gameState.value.bestScore)
             }
@@ -334,6 +339,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun launchDailyChallenge(forceRestart: Boolean = false) {
+        cancelAutoRestartOnGameOver()
         feedbackManager.playNewGame(settings.value)
         viewModelScope.launch {
             val todayKey = DateUtils.todayKey()
@@ -402,6 +408,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetSavedData() {
+        cancelAutoRestartOnGameOver()
         feedbackManager.playNewGame(settings.value)
         viewModelScope.launch {
             repository.resetAllSavedData()
@@ -414,12 +421,43 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
                 tiles = GameEngine.createClassicBoard(),
                 bestScore = 0,
             )
+            inMemoryClassicState = fresh
             _gameState.value = fresh
             repository.saveClassicGame(fresh)
         }
     }
 
+    private fun scheduleAutoRestartOnGameOver() {
+        autoRestartJob?.cancel()
+        autoRestartJob = viewModelScope.launch {
+            for (sec in 3 downTo 1) {
+                if (!_gameState.value.isGameOver) {
+                    _gameOverRestartSeconds.value = null
+                    return@launch
+                }
+                _gameOverRestartSeconds.value = sec
+                delay(1000L)
+            }
+            _gameOverRestartSeconds.value = null
+            if (_gameState.value.isGameOver) {
+                feedbackManager.playNewGame(settings.value)
+                if (_gameState.value.mode == GameMode.DAILY) {
+                    startFreshDailyGame()
+                } else {
+                    startFreshClassicGame(_gameState.value.bestScore)
+                }
+            }
+        }
+    }
+
+    private fun cancelAutoRestartOnGameOver() {
+        autoRestartJob?.cancel()
+        autoRestartJob = null
+        _gameOverRestartSeconds.value = null
+    }
+
     private suspend fun startFreshClassicGame(bestScore: Int) {
+        cancelAutoRestartOnGameOver()
         recordedClassicWin = false
         recordedClassicLoss = false
         val fresh = GameState(
@@ -427,6 +465,7 @@ class GameViewModel(application: Application) : AndroidViewModel(application) {
             tiles = GameEngine.createClassicBoard(),
             bestScore = maxOf(bestScore, _gameState.value.bestScore),
         )
+        inMemoryClassicState = fresh
         _gameState.value = fresh
         repository.saveClassicGame(fresh)
     }

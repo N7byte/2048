@@ -84,6 +84,7 @@ private data class FloatingScorePopup(
 fun GameBoard(
     gameState: GameState,
     boardTheme: BoardTheme,
+    gameOverRestartSeconds: Int? = null,
     onSwipe: (Direction) -> Unit,
     onKeepGoing: () -> Unit,
     onNewGame: () -> Unit,
@@ -272,6 +273,9 @@ fun GameBoard(
                 gameState.score > 0 -> stringResource(R.string.game_over_new_best)
                 else -> null
             }
+            val countdownNote = gameOverRestartSeconds?.let { sec ->
+                stringResource(R.string.game_over_auto_restart_format, sec)
+            }
             BoardOverlay(
                 title = stringResource(R.string.game_over_title),
                 titleColor = palette.text,
@@ -281,6 +285,7 @@ fun GameBoard(
                     stringResource(R.string.game_over_subtitle_format, formattedScore)
                 },
                 highlightNote = bestGapNote,
+                countdownNote = countdownNote,
                 primaryLabel = stringResource(R.string.action_try_again),
                 onPrimaryClick = onNewGame,
                 emphasizePrimary = true,
@@ -479,6 +484,7 @@ private fun BoardOverlay(
     primaryTag: String,
     secondaryTag: String,
     highlightNote: String? = null,
+    countdownNote: String? = null,
     emphasizePrimary: Boolean = false,
 ) {
     val palette = PuzzleTheme.palette
@@ -492,7 +498,7 @@ private fun BoardOverlay(
                 indication = null,
                 onClick = {},
             )
-            .padding(24.dp),
+            .padding(horizontal = 20.dp, vertical = 14.dp),
         contentAlignment = Alignment.Center,
     ) {
         Column(
@@ -504,12 +510,12 @@ private fun BoardOverlay(
                 color = titleColor,
                 fontFamily = ManropeFontFamily,
                 fontWeight = FontWeight.ExtraBold,
-                fontSize = 36.sp,
-                lineHeight = 40.sp,
+                fontSize = 34.sp,
+                lineHeight = 38.sp,
                 letterSpacing = (-1).sp,
                 textAlign = TextAlign.Center,
             )
-            Spacer(modifier = Modifier.height(6.dp))
+            Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = subtitle,
                 color = palette.muted,
@@ -519,7 +525,7 @@ private fun BoardOverlay(
                 textAlign = TextAlign.Center,
             )
             if (highlightNote != null) {
-                Spacer(modifier = Modifier.height(10.dp))
+                Spacer(modifier = Modifier.height(8.dp))
                 Surface(
                     shape = RoundedCornerShape(14.dp),
                     color = palette.accentPeach,
@@ -536,12 +542,24 @@ private fun BoardOverlay(
                     )
                 }
             }
-            Spacer(modifier = Modifier.height(18.dp))
+            if (countdownNote != null) {
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = countdownNote,
+                    color = palette.muted,
+                    fontFamily = ManropeFontFamily,
+                    fontWeight = FontWeight.Bold,
+                    fontSize = 12.sp,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("gameover_countdown_text"),
+                )
+            }
+            Spacer(modifier = Modifier.height(14.dp))
             Button(
                 onClick = onPrimaryClick,
                 modifier = Modifier
                     .width(if (emphasizePrimary) 252.dp else 220.dp)
-                    .height(if (emphasizePrimary) 56.dp else 48.dp)
+                    .height(if (emphasizePrimary) 54.dp else 48.dp)
                     .testTag(primaryTag),
                 shape = RoundedCornerShape(28.dp),
                 colors = ButtonDefaults.buttonColors(

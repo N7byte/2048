@@ -87,6 +87,7 @@ fun Puzzle2048App(viewModel: GameViewModel) {
     val lastScoreDelta by viewModel.lastScoreDelta.collectAsStateWithLifecycle()
     val comboCelebration by viewModel.comboCelebration.collectAsStateWithLifecycle()
     val milestoneCelebration by viewModel.milestoneCelebration.collectAsStateWithLifecycle()
+    val gameOverRestartSeconds by viewModel.gameOverRestartSeconds.collectAsStateWithLifecycle()
 
     var showSplashLogo by rememberSaveable { mutableStateOf(true) }
 
@@ -125,6 +126,7 @@ fun Puzzle2048App(viewModel: GameViewModel) {
                         lastScoreDelta = lastScoreDelta,
                         comboCelebration = comboCelebration,
                         milestoneCelebration = milestoneCelebration,
+                        gameOverRestartSeconds = gameOverRestartSeconds,
                     )
                 }
             }
@@ -157,6 +159,7 @@ fun Puzzle2048App(viewModel: GameViewModel) {
                         lastScoreDelta = lastScoreDelta,
                         comboCelebration = comboCelebration,
                         milestoneCelebration = milestoneCelebration,
+                        gameOverRestartSeconds = gameOverRestartSeconds,
                     )
                 }
             }
@@ -183,6 +186,7 @@ private fun TabContent(
     lastScoreDelta: Pair<Long, Int>?,
     comboCelebration: ComboCelebration?,
     milestoneCelebration: MilestoneCelebration?,
+    gameOverRestartSeconds: Int?,
 ) {
     Crossfade(
         targetState = selectedTab,
@@ -197,6 +201,7 @@ private fun TabContent(
                 lastScoreDelta = lastScoreDelta,
                 comboCelebration = comboCelebration,
                 milestoneCelebration = milestoneCelebration,
+                gameOverRestartSeconds = gameOverRestartSeconds,
                 onSwipe = viewModel::move,
                 onNewGame = viewModel::startNewGame,
                 onUndo = viewModel::undo,

@@ -95,6 +95,7 @@
     <string name="play_daily_streak_format">%1$d din ki streak</string>
     <string name="game_over_best_gap_format">Best score se sirf %1$s door!</string>
     <string name="game_over_new_best">Naya best score ban gaya!</string>
+    <string name="game_over_auto_restart_format">New game starting in %1$ds…</string>
     <string name="milestone_badge_format">%1$d milestone!</string>
     <string name="theme_suggested_badge">Suggested</string>
     <string name="theme_aurora_suggestion_title">Aurora theme recommended</string>

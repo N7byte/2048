@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -76,6 +78,7 @@ import com.example.ui.theme.PuzzleTheme
 import kotlinx.coroutines.delay
 import java.text.NumberFormat
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun PlayScreen(
     gameState: GameState,
@@ -84,6 +87,7 @@ fun PlayScreen(
     lastScoreDelta: Pair<Long, Int>?,
     comboCelebration: ComboCelebration?,
     milestoneCelebration: MilestoneCelebration?,
+    gameOverRestartSeconds: Int?,
     onSwipe: (Direction) -> Unit,
     onNewGame: () -> Unit,
     onUndo: () -> Unit,
@@ -159,8 +163,10 @@ fun PlayScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(
-                        modifier = Modifier.weight(1f, fill = false),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .padding(end = 10.dp),
+                        verticalArrangement = Arrangement.spacedBy(5.dp),
                     ) {
                         Text(
                             text = stringResource(R.string.app_name),
@@ -173,15 +179,15 @@ fun PlayScreen(
                             maxLines = 1,
                         )
                         if (gameState.mode == GameMode.DAILY) {
-                            Row(
-                                verticalAlignment = Alignment.CenterVertically,
+                            FlowRow(
                                 horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(10.dp))
                                         .background(palette.accentLavender)
-                                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                                        .padding(horizontal = 8.dp, vertical = 4.dp),
                                 ) {
                                     Text(
                                         text = stringResource(
@@ -193,20 +199,30 @@ fun PlayScreen(
                                         fontFamily = ManropeFontFamily,
                                         fontWeight = FontWeight.Bold,
                                         fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
                                     )
                                 }
-                                Text(
-                                    text = stringResource(R.string.daily_exit_to_classic),
-                                    color = palette.muted,
-                                    fontFamily = ManropeFontFamily,
-                                    fontWeight = FontWeight.Bold,
-                                    fontSize = 11.sp,
+                                Surface(
                                     modifier = Modifier
-                                        .clip(RoundedCornerShape(8.dp))
+                                        .clip(RoundedCornerShape(10.dp))
                                         .clickable { onExitDailyToClassic() }
-                                        .padding(horizontal = 4.dp, vertical = 2.dp)
                                         .testTag("exit_daily_button"),
-                                )
+                                    shape = RoundedCornerShape(10.dp),
+                                    color = palette.surface,
+                                    border = BorderStroke(1.dp, palette.border),
+                                ) {
+                                    Text(
+                                        text = stringResource(R.string.daily_exit_to_classic),
+                                        color = palette.text,
+                                        fontFamily = ManropeFontFamily,
+                                        fontWeight = FontWeight.Bold,
+                                        fontSize = 11.sp,
+                                        maxLines = 1,
+                                        softWrap = false,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                                    )
+                                }
                             }
                         } else {
                             Text(
@@ -331,6 +347,7 @@ fun PlayScreen(
                 GameBoard(
                     gameState = gameState,
                     boardTheme = settings.boardTheme,
+                    gameOverRestartSeconds = gameOverRestartSeconds,
                     onSwipe = onSwipe,
                     onKeepGoing = onKeepGoing,
                     onNewGame = onNewGame,
